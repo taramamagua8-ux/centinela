@@ -583,3 +583,275 @@ body.pagina-institucional.pagina-panel {
     .pagina-panel .acciones-panel > * { width: 100%; justify-content: center; text-align: center; }
     .pagina-panel .panel-institucional { padding: 16px 14px; }
 }
+
+
+/* ==========================================================================
+   CASOS DE AUTORIDAD: columnas, textos de ayuda y paneles de detalle
+   ========================================================================== */
+
+/* ---------- Textos explicativos ---------- */
+.pagina-panel .institucional .intro-panel,
+.pagina-panel .institucional .ayuda-panel {
+    margin: 0 0 16px;
+    white-space: normal;       /* institucional.css los pone en pre-wrap */
+    line-height: 1.7;
+}
+.pagina-panel .institucional .intro-panel { max-width: 70ch; color: #4e444f; font-size: 1.02rem; }
+.pagina-panel .institucional .ayuda-panel { color: #6e5a70; font-size: .93rem; }
+
+.pagina-panel .ayuda-campo {
+    display: block;
+    color: #6e5a70;
+    font-size: .82rem;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+}
+.pagina-panel .campo-titulo { color: #5e3b69; font-size: 14px; font-weight: 700; }
+.pagina-panel .req { color: #ad1457; font-weight: 800; }
+
+/* ---------- Tres pasos ---------- */
+.pagina-panel .pasos-panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 26px;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+}
+.pagina-panel .pasos-panel li {
+    counter-increment: paso;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid #efb3e5;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fffaff, #f7d9f3);
+    box-shadow: 0 6px 14px rgba(146, 59, 97, .1);
+}
+.pagina-panel .pasos-panel li::before {
+    content: counter(paso);
+    grid-row: 1 / 3;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #d98aef, #923b61);
+    color: #fff;
+    font-weight: 800;
+}
+.pagina-panel .pasos-panel strong { color: #923b61; font-size: .98rem; }
+.pagina-panel .pasos-panel span   { color: #6e5a70; font-size: .85rem; line-height: 1.4; }
+
+/* ---------- Cerrar sesión con su explicación ---------- */
+.pagina-panel .acciones-panel .ayuda-campo { flex: 1 1 260px; }
+
+/* ---------- Dos columnas ---------- */
+.pagina-panel .columnas-institucionales { gap: 22px; align-items: start; }
+.pagina-panel .columnas-institucionales > .panel-institucional { margin: 0; }
+
+/* ---------- Filtro "solo pendientes" como tarjeta ---------- */
+.pagina-panel .panel-institucional > label.filtro-casos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #d9c3e3;
+    border-radius: 12px;
+    background: #fff;
+    color: #5e3b69;
+    cursor: pointer;
+    transition: border-color .25s, background .25s;
+}
+.pagina-panel .filtro-casos:hover { border-color: #c56ed3; }
+.pagina-panel .filtro-casos:has(input:checked) { border-color: #923b61; background: #fdf3fb; }
+.pagina-panel .filtro-casos input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #702283; }
+.pagina-panel .filtro-casos + .ayuda-campo { margin: 8px 0 14px; }
+
+/* ---------- Avisos y listas que llena el JS ---------- */
+.pagina-panel #avisos-autoridad:not(:empty) {
+    margin: 0 0 14px;
+    padding: 12px 16px;
+    border-left: 4px solid #923b61;
+    border-radius: 10px;
+    background: #fdf3fb;
+    color: #602270;
+    font-size: .93rem;
+    font-weight: 600;
+}
+.pagina-panel #lista-casos { cursor: default; }
+.pagina-panel #lista-casos > * { cursor: pointer; }
+
+/* ---------- Panel de detalle ---------- */
+.pagina-panel #folio-caso { overflow-wrap: anywhere; }
+.pagina-panel #folio-caso:focus-visible { outline: 2px solid #923b61; outline-offset: 4px; border-radius: 6px; }
+
+.pagina-panel #datos-caso { margin-bottom: 22px; overflow-wrap: anywhere; }
+.pagina-panel #datos-caso > * { margin-bottom: 12px; }
+.pagina-panel #datos-caso :is(dt, strong) { color: #923b61; font-weight: 800; }
+.pagina-panel #datos-caso dd { margin: 2px 0 10px; line-height: 1.6; }
+.pagina-panel #datos-caso p { line-height: 1.65; }
+
+/* Riesgo inmediato destacado */
+.pagina-panel .bandera-riesgo {
+    padding: 12px 16px;
+    border-left: 4px solid #ad1457;
+    border-radius: 10px;
+    background: #fff0f5;
+    color: #a5154e;
+    font-weight: 800;
+}
+
+/* ---------- Formulario de evaluación ---------- */
+.pagina-panel #evaluacion {
+    max-width: none;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #efb3e5;
+    border-radius: 16px;
+    background: #fdf3fb;
+}
+.pagina-panel #evaluacion .ayuda-panel { margin: 0; }
+.pagina-panel #evaluacion .campo-titulo + .ayuda-campo { margin-top: -2px; }
+
+/* Casilla de riesgo inmediato */
+.pagina-panel .formulario-institucional label.casilla-institucional {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #d9c3e3;
+    border-radius: 12px;
+    background: #fff;
+    color: #5e3b69;
+    cursor: pointer;
+    transition: border-color .25s, background .25s;
+}
+.pagina-panel .casilla-institucional:hover { border-color: #c56ed3; }
+.pagina-panel .casilla-institucional:has(input:checked) { border-color: #ad1457; background: #fff0f5; color: #a5154e; }
+.pagina-panel .casilla-institucional input { width: 20px; height: 20px; flex-shrink: 0; accent-color: #ad1457; }
+.pagina-panel .casilla-institucional + .ayuda-campo { margin-top: -6px; }
+
+.pagina-panel #evaluacion > button { justify-self: start; }
+
+/* ---------- Actividades ---------- */
+.pagina-panel .ayuda-actividades { margin-top: 22px; padding-top: 18px; border-top: 1px dashed #efb3e5; }
+.pagina-panel #actividades-autoridad { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pagina-panel .filtro-casos,
+    .pagina-panel .casilla-institucional { transition: none; }
+}
+
+/* ---------- Tablet y celular ---------- */
+@media (max-width: 760px) {
+    .pagina-panel .pasos-panel { grid-template-columns: 1fr; }
+    .pagina-panel #evaluacion { padding: 14px; }
+    .pagina-panel #evaluacion > button { justify-self: stretch; }
+}
+
+
+/* ==========================================================================
+   EXPEDIENTES: filtros, descripciones en desplegables y notas
+   ========================================================================== */
+
+/* ---------- Botón secundario tipo enlace ---------- */
+.pagina-panel .boton-panel.boton-panel-sec {
+    border: 2px solid #923b61;
+    background: #fff;
+    color: #923b61;
+    box-shadow: none;
+}
+.pagina-panel .boton-panel.boton-panel-sec:hover,
+.pagina-panel .boton-panel.boton-panel-sec:focus-visible {
+    background: #f9eaf2;
+    color: #923b61;
+    box-shadow: none;
+}
+
+/* ---------- Nota informativa ---------- */
+.pagina-panel .nota-panel {
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-left: 4px solid #c56ed3;
+    border-radius: 0 10px 10px 0;
+    background: #fdf3fb;
+    color: #5e3b69;
+    font-size: .9rem;
+    line-height: 1.65;
+    white-space: normal;
+}
+.pagina-panel .nota-panel b { color: #923b61; }
+
+/* ---------- Desplegables con título y descripción ---------- */
+.pagina-panel .panel-institucional > summary .resumen-texto {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+.pagina-panel .resumen-titulo {
+    color: #923b61;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+.pagina-panel .resumen-desc {
+    color: #6e5a70;
+    font-size: .88rem;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+/* ---------- Formulario de nuevo expediente ---------- */
+.pagina-panel #crear-expediente {
+    max-width: 46rem;
+    padding: 20px;
+    border: 1px solid #efb3e5;
+    border-radius: 16px;
+    background: #fdf3fb;
+}
+.pagina-panel #crear-expediente > button { justify-self: start; }
+
+/* ---------- Filtros del historial ---------- */
+.pagina-panel .formulario-institucional.filtros-expedientes {
+    max-width: none;
+    margin: 0 0 18px;
+    padding: 18px;
+    gap: 14px;
+    align-items: end;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    border: 1px solid #efb3e5;
+    border-radius: 16px;
+    background: #fdf3fb;
+}
+.pagina-panel .filtros-expedientes > button { align-self: end; }
+
+/* ---------- Contenedores que llena el JS ---------- */
+.pagina-panel #detalle-expediente { overflow-wrap: anywhere; }
+.pagina-panel #agenda-global,
+.pagina-panel #avisos-global,
+.pagina-panel #informes-global { overflow-wrap: anywhere; line-height: 1.65; }
+
+.pagina-panel #detalle-expediente > details,
+.pagina-panel #informes-global > details {
+    margin-block: .8rem;
+    padding: 14px 16px;
+    border: 1px solid #efb3e5;
+    border-radius: 14px;
+    background: #fdf3fb;
+}
+.pagina-panel #detalle-expediente summary,
+.pagina-panel #informes-global summary { color: #923b61; font-weight: 800; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 520px) {
+    .pagina-panel #crear-expediente,
+    .pagina-panel .formulario-institucional.filtros-expedientes { padding: 14px; }
+    .pagina-panel #crear-expediente > button,
+    .pagina-panel .filtros-expedientes > button { justify-self: stretch; }
+}
