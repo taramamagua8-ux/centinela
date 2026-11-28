@@ -4,75 +4,124 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Casos de autoridad | Centinela Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/institucional.css">
     <script src="../js/institucional.js" defer></script>
 </head>
-<body class="pagina-institucional" data-pagina="casos_autoridad">
-    <header class="barra-superior">
-        <input type="checkbox" id="menu-institucional" class="toggle-menu" aria-label="Menú principal">
-        <label for="menu-institucional" class="btn-hamburguesa"><span></span><span></span><span></span></label>
-        <nav class="menu-lateral" aria-label="Navegación principal">
-            <a href="principal.html">Inicio</a>
-            <a href="descubre_mas.html">Descubre más</a>
-            <a href="videos.html">Videos</a>
-            <a href="directorio.html">Directorio</a>
-            <a href="sobre_nosotros.html">Sobre nosotros</a>
-            <a href="acceso_autoridad.html">Acceso de autoridad</a>
-            <a href="acceso_admin.html">Acceso de administrador</a>
-        </nav>
-        <div class="logo-centro"><img src="../img/logoB.png" alt=""><span>CENTINELA DIGITAL</span></div>
-        <div class="iconos-derecha accesos-navbar">
-            <a href="formulario.html">Consultar folio</a>
-            <a href="cuenta.html">Mi cuenta</a>
-        </div>
-    </header>
+<body class="pagina-institucional pagina-panel" data-pagina="casos_autoridad">
+    <script src="../js/navbar.js"></script>
+
     <main class="institucional">
         <h1>Casos de autoridad</h1>
         <p id="aviso-institucional" role="status" aria-live="polite"></p>
-        <button id="cerrar-sesion" class="boton-secundario">Cerrar sesión</button>
+
+        <p class="intro-panel">Aquí puedes consultar los reportes asignados a ti, valorar el nivel de riesgo y proponer cómo atenderlos. Maneja la información con confidencialidad y úsala solo para dar seguimiento a cada caso.</p>
+
+        <ol class="pasos-panel" aria-label="Cómo usar esta página">
+            <li><strong>Elige un caso</strong><span>Selecciónalo de la lista.</span></li>
+            <li><strong>Revisa los datos</strong><span>Lee con calma lo que reportó la persona.</span></li>
+            <li><strong>Guarda tu evaluación</strong><span>Registra el riesgo y tu propuesta.</span></li>
+        </ol>
+
+        <div class="acciones-panel">
+            <button id="cerrar-sesion" class="boton-secundario" type="button">Cerrar sesión</button>
+            <small class="ayuda-campo">Cierra tu sesión de autoridad al terminar, sobre todo si usas un equipo compartido.</small>
+        </div>
+
         <div class="columnas-institucionales">
+
             <section class="panel-institucional">
                 <h2>Casos que puedes revisar</h2>
-                <label><input type="checkbox" id="solo-pendientes"> Solo pendientes de evaluación</label>
+                <p class="ayuda-panel">Estos son los reportes asignados a ti. Selecciona uno para ver sus datos y evaluarlo.</p>
+
+                <label class="filtro-casos"><input type="checkbox" id="solo-pendientes"> Solo pendientes de evaluación</label>
+                <small class="ayuda-campo">Actívalo para ocultar los casos que ya tienen una evaluación guardada.</small>
+
                 <div id="avisos-autoridad"></div>
                 <div id="lista-casos" class="lista-institucional"></div>
             </section>
+
             <section id="detalle-caso" class="panel-institucional" hidden>
                 <h2 id="folio-caso" tabindex="-1"></h2>
+                <p class="ayuda-panel">Revisa los datos del reporte y después completa la evaluación. Lo que registres servirá para dar seguimiento al caso.</p>
+
                 <div id="datos-caso"></div>
+
                 <form id="evaluacion" class="formulario-institucional" hidden>
-                    <label>Valoración del caso <textarea name="valoracion" maxlength="8000" required></textarea></label>
-                    <label>Nivel de riesgo
+                    <p class="ayuda-panel">Completa la evaluación del caso. Los campos marcados con <b class="req" aria-hidden="true">*</b> son obligatorios.</p>
+
+                    <label>
+                        <span class="campo-titulo">Valoración del caso <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Describe tu análisis de la situación con base en lo que se reportó.</small>
+                        <textarea name="valoracion" maxlength="8000" required></textarea>
+                    </label>
+
+                    <label>
+                        <span class="campo-titulo">Nivel de riesgo <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Indica qué tan probable es que la persona sufra un daño si no se interviene.</small>
                         <select name="nivel_riesgo" required>
                             <option value="">Selecciona el nivel</option>
                             <option>Bajo</option><option>Medio</option><option>Alto</option>
                         </select>
                     </label>
-                    <label>Propuesta de atención <textarea name="propuesta" maxlength="8000" required></textarea></label>
-                    <label>Prioridad
+
+                    <label>
+                        <span class="campo-titulo">Propuesta de atención <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Explica qué acciones recomiendas: orientación, canalización a otra institución, seguimiento, etc.</small>
+                        <textarea name="propuesta" maxlength="8000" required></textarea>
+                    </label>
+
+                    <label>
+                        <span class="campo-titulo">Prioridad <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Define qué tan pronto debe atenderse el caso.</small>
                         <select name="prioridad" required><option>Normal</option><option>Alta</option><option>Urgente</option></select>
                     </label>
-                    <label>Nivel de atención
+
+                    <label>
+                        <span class="campo-titulo">Nivel de atención <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Elige quién debe atender el caso: la escuela, personal especializado o una institución externa.</small>
                         <select name="nivel_atencion" required><option value="">Selecciona el nivel</option>
                             <option>Escolar</option><option>Especializada</option><option>Institucional</option>
                         </select>
                     </label>
-                    <label>Factores de riesgo <textarea name="factores" maxlength="8000" required></textarea></label>
-                    <label>Observaciones de evaluación <textarea name="observaciones_evaluacion" maxlength="8000"></textarea></label>
+
+                    <label>
+                        <span class="campo-titulo">Factores de riesgo <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Anota lo que aumenta el peligro: amenazas, repetición de los hechos, aislamiento, etc.</small>
+                        <textarea name="factores" maxlength="8000" required></textarea>
+                    </label>
+
+                    <label>
+                        <span class="campo-titulo">Observaciones de evaluación</span>
+                        <small class="ayuda-campo">Opcional. Agrega cualquier detalle que ayude a quien dé seguimiento.</small>
+                        <textarea name="observaciones_evaluacion" maxlength="8000"></textarea>
+                    </label>
+
                     <label class="casilla-institucional"><input type="checkbox" name="riesgo_inmediato"> Hay riesgo inmediato</label>
-                    <label>¿La información es suficiente?
+                    <small class="ayuda-campo">Márcala si la persona podría estar en peligro en este momento. En ese caso, contacta también a los servicios de emergencia (911).</small>
+
+                    <label>
+                        <span class="campo-titulo">¿La información es suficiente? <b class="req" aria-hidden="true">*</b></span>
+                        <small class="ayuda-campo">Si respondes «No», podrás indicar qué datos faltan para poder evaluar el caso.</small>
                         <select name="informacion_suficiente" required><option value="">Selecciona una respuesta</option>
                             <option value="true">Sí</option><option value="false">No</option>
                         </select>
                     </label>
-                    <label id="solicitud-datos" hidden>Datos adicionales que se necesitan
+
+                    <label id="solicitud-datos" hidden>
+                        <span class="campo-titulo">Datos adicionales que se necesitan</span>
+                        <small class="ayuda-campo">Indica qué información falta, de forma clara y breve.</small>
                         <textarea name="solicitud_datos" maxlength="1000"></textarea>
                     </label>
+
                     <button>Guardar evaluación</button>
                 </form>
+
+                <p class="ayuda-panel ayuda-actividades">Aquí aparecen las actividades y los avisos registrados para este caso.</p>
                 <div id="actividades-autoridad"></div>
             </section>
+
         </div>
     </main>
 </body>
