@@ -86,6 +86,14 @@ class IntegrationTests(unittest.TestCase):
             proof = b"%PDF-1.4\n%%EOF\n"
             uploaded = c.post(signup, data={**fields, "comprobante": (io.BytesIO(proof), "nombramiento.pdf")})
             self.assertEqual(uploaded.status_code, 201, uploaded.get_data(as_text=True))
+            application_path = "/auth/autoridades/solicitud"
+            application = {"Authorization": "Bearer " + uploaded.json["token"]}
+            self.assertEqual(get(application_path, application)["solicitud"]["estado"], "pendiente")
+            self.assertEqual(get(application_path, None)["solicitud"]["correo"], email)
+            cookie = c.get_cookie("centinela_solicitud_autoridad", path="/api" + application_path)
+            self.assertTrue(cookie.http_only)
+            self.assertIsNotNone(cookie.max_age)
+            self.assertGreater(cookie.max_age, 12 * 60 * 60)
             post("/auth/autoridad", {"correo": email, "contrasena": password}, status=401)
             request = get("/canalizacion/autoridades", admin)["autoridades"][0]
             staff[role] = request["id_autoridad"]
@@ -96,6 +104,13 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(c.patch(decision, headers=admin,
                                      json={"aprobar": True, "comprobante_validado": True,
                                            "version_comprobante": request["fecha_comprobante"]}).status_code, 200)
+            self.assertEqual(get(application_path, application)["solicitud"]["estado"], "aprobada")
+            self.assertEqual(c.get("/api/autoridad/casos", headers=application).status_code, 401)
+            reopened = post(application_path, {"correo": email, "contrasena": password})
+            self.assertEqual(get(application_path, {"Authorization": "Bearer " + reopened["token"]})
+                             ["solicitud"]["correo"], email)
+        self.assertEqual(c.delete("/api" + application_path).status_code, 200)
+        self.assertEqual(c.get("/api" + application_path).status_code, 401)
         orientation = auth("autoridad", "orientador@example.invalid")
         specialist = auth("autoridad", "especialista@example.invalid")
 
@@ -130,12 +145,23 @@ class IntegrationTests(unittest.TestCase):
         post(review + "/enviar", payload, orientation)
         folio = {"folio": school["folio"]}
         self.assertTrue(post("/reportes/consulta", folio)["reporte"]["puede_ampliar"])
+        with connect() as db:
+            db.execute("UPDATE reportes SET id_estado=4 WHERE id_reporte=%s", (report_id,))
+        self.assertFalse(post("/reportes/consulta", folio)["reporte"]["puede_ampliar"])
+        post("/reportes/consulta/ampliacion", {**folio, "detalle": "Fuera de plazo"}, status=404)
+        with connect() as db:
+            db.execute("UPDATE reportes SET id_estado=2 WHERE id_reporte=%s", (report_id,))
         post("/reportes/consulta/ampliacion", {**folio, "detalle": "Información de prueba"}, status=201)
         self.assertEqual(len(post(review + "/abrir", headers=orientation)["caso"]["ampliaciones"]), 1)
         payload["informacion_suficiente"] = True
         post(review + "/enviar", payload, orientation)
         referrals = get("/canalizacion", admin)["casos"]
         self.assertTrue(referrals[0]["folio_canalizacion"].startswith("CAN-"))
+        tracking = post("/reportes/consulta", folio)["reporte"]
+        self.assertEqual(tracking["canalizacion"]["folio"], referrals[0]["folio_canalizacion"])
+        self.assertTrue(tracking["canalizacion"]["fecha_solicitud"])
+        self.assertEqual(tracking["instituciones_canalizadas"], [])
+        self.assertNotIn("Caso ficticio", str(tracking))
         self.assertEqual(referrals[0]["prioridad"], "Alta")
         self.assertTrue(referrals[0]["fecha_evaluacion"])
         post(intake + "/decision", {"accion": "devolver", "observaciones": "Revisar datos"}, admin)
@@ -146,6 +172,9 @@ class IntegrationTests(unittest.TestCase):
             with patch("backend.main.deliver_email", side_effect=[OSError("error simulado"), None, None, None]) as mail:
                 approval = {"accion": "aprobar", "instituciones": destinations}
                 post(intake + "/decision", approval, admin, 502)
+                partial = post("/reportes/consulta", folio)["reporte"]["instituciones_canalizadas"]
+                self.assertEqual(len(partial), 1)
+                self.assertTrue(partial[0]["fecha_envio"])
                 post(intake + "/decision", approval, admin)
                 self.assertEqual(mail.call_count, 3)
                 self.assertNotIn("Descripción ficticia", mail.call_args.args[1].get_content())
@@ -211,6 +240,39 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(post("/reportes/consulta", folio)["reporte"]["estado"], "Abierto en seguimiento")
         history = get("/expedientes", admin)["cierres"]
         self.assertTrue(any(row["folio"] == school["folio"] and row["calificacion"] == 5 for row in history))
+
+    def test_audit_regressions(self):
+        c = self.client
+        credentials = {"nombre": "Prueba de acceso", "correo": "Nuevo.Usuario@example.invalid",
+                       "contrasena": " contraseña con espacios "}
+        self.assertEqual(c.post("/api/auth/registro", json=credentials).status_code, 201)
+        self.assertEqual(c.post("/api/auth/login", json=credentials).status_code, 200)
+        self.assertEqual(c.post("/api/auth/registro", json={**credentials, "correo": credentials["correo"].lower()})
+                         .status_code, 409)
+
+        legacy = {**credentials, "correo": "Cta.Legada@example.invalid"}
+        with connect() as db:
+            db.execute("INSERT INTO usuarios (nombre,correo,contrasena_hash) VALUES (%s,%s,%s)",
+                       (legacy["nombre"], legacy["correo"], generate_password_hash(legacy["contrasena"])))
+            manual = db.execute(
+                "INSERT INTO reportes (folio,descripcion,es_anonimo,id_estado,acceso_hash) "
+                "VALUES ('CD-MANUAL-PRUEBA','Expediente ficticio',0,1,%s) RETURNING folio",
+                (token_hash("prueba-manual"),),
+            ).fetchone()
+        self.assertEqual(c.post("/api/auth/login", json={**legacy, "correo": legacy["correo"].lower()}).status_code, 200)
+        tracking = c.post("/api/reportes/consulta", json=manual).json["reporte"]
+        self.assertTrue(tracking["seguimiento_interno"])
+        self.assertFalse(tracking["requiere_sesion"])
+        self.assertNotIn("detalle", tracking)
+        for fields in ({"tipos_violencia": None}, {"fecha_hecho": "fecha inválida"}):
+            self.assertEqual(c.post("/api/reportes", json={"descripcion": "Prueba", **fields}).status_code, 400)
+        with c.get("/seguimiento.html?folio=CD-PRUEBA", follow_redirects=True) as direct:
+            self.assertEqual(direct.status_code, 200)
+            self.assertEqual(direct.request.path, "/static/templates/seguimiento.html")
+            self.assertEqual(direct.request.args["folio"], "CD-PRUEBA")
+        self.assertEqual(c.get("/api/health").status_code, 200)
+        with patch("backend.main.db_connection", side_effect=psycopg.OperationalError):
+            self.assertEqual(c.get("/api/health").status_code, 503)
 
     def test_workflows(self):
         c = self.client

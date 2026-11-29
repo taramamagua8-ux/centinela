@@ -2,7 +2,8 @@ const aviso = document.getElementById('aviso-seguimiento');
 const resumen = document.getElementById('detalle-seguimiento');
 const respuestaInstitucion = document.getElementById('respuesta-institucion');
 const folio = location.hash.slice(1) || new URLSearchParams(location.search).get('folio');
-const token = sessionStorage.getItem('centinela_token');
+let ultimaConsulta;
+let consultando = false;
 
 function mostrarDato(etiqueta, valor, anchoCompleto = false) {
     if (!valor) return;
@@ -46,6 +47,7 @@ function mostrarOrientacion(reporte) {
 
 async function consultar() {
     if (!folio) throw new Error('Ingresa un folio para consultar tu reporte.');
+    const token = sessionStorage.getItem('centinela_token');
     const headers = {'Content-Type': 'application/json'};
     if (token) headers.Authorization = 'Bearer ' + token;
     const respuesta = await fetch('/api/reportes/consulta', {
@@ -53,8 +55,16 @@ async function consultar() {
     });
     const datos = await respuesta.json().catch(() => ({}));
     if (!respuesta.ok) throw new Error(datos.error || 'No se pudo consultar el reporte.');
-    const reporte = datos.reporte;
+    const nuevaConsulta = JSON.stringify(datos.reporte);
+    if (nuevaConsulta === ultimaConsulta) return;
+    mostrarReporte(datos.reporte, headers);
+    ultimaConsulta = nuevaConsulta;
+}
 
+function mostrarReporte(reporte, headers) {
+    resumen.replaceChildren();
+    respuestaInstitucion.replaceChildren();
+    document.getElementById('directorio-reporte').hidden = false;
     document.getElementById('folio-reporte').textContent = reporte.folio;
     const fechaRegistro = document.getElementById('fecha-registro-reporte');
     fechaRegistro.hidden = !reporte.fecha_registro;
@@ -75,8 +85,10 @@ async function consultar() {
     mostrarDato('Descripción', reporte.detalle?.descripcion, true);
     document.getElementById('panel-detalle-reporte').hidden = !resumen.childElementCount;
 
-    if (reporte.requiere_sesion) {
-        riesgo.parentElement.hidden = true;
+    riesgo.parentElement.hidden = Boolean(reporte.requiere_sesion || reporte.seguimiento_interno);
+    if (reporte.seguimiento_interno) {
+        respuestaInstitucion.append(parrafo('La institución que registró el expediente gestiona los detalles de este seguimiento.'));
+    } else if (reporte.requiere_sesion) {
         const link = document.createElement('a');
         link.href = 'cuenta.html';
         link.textContent = 'Inicia sesión con la cuenta que registró el reporte para ver sus detalles.';
@@ -84,16 +96,33 @@ async function consultar() {
     } else {
         mostrarOrientacion(reporte);
     }
-    for (const item of reporte.instituciones_canalizadas || []) {
-        respuestaInstitucion.append(parrafo(
-            [item.nombre, item.telefono].filter(Boolean).join(' · '),
-            'contacto-institucional-reporte'
-        ));
+    const destinos = reporte.instituciones_canalizadas || [];
+    const lista = document.getElementById('destinos-canalizacion');
+    lista.replaceChildren();
+    document.getElementById('folio-canalizacion').textContent = '';
+    document.getElementById('canalizacion-reporte').hidden = !reporte.canalizacion && !destinos.length;
+    if (reporte.canalizacion || destinos.length) {
+        document.getElementById('estado-canalizacion').textContent = reporte.estado;
+        if (reporte.canalizacion) {
+            const {folio, fecha_solicitud} = reporte.canalizacion;
+            document.getElementById('folio-canalizacion').textContent = [
+                folio && 'Folio de canalización ' + folio, fecha_solicitud && 'Solicitada el ' + new Date(fecha_solicitud).toLocaleString('es-MX')
+            ].filter(Boolean).join(' · ');
+        }
+        for (const item of destinos) {
+            const destino = document.createElement('li');
+            destino.textContent = [
+                item.nombre, item.telefono,
+                item.fecha_envio && 'Enviada el ' + new Date(item.fecha_envio).toLocaleString('es-MX')
+            ].filter(Boolean).join(' · ');
+            lista.append(destino);
+        }
     }
     const history = document.getElementById('historial-folio');
+    const list = history.querySelector('ol');
+    list.replaceChildren();
+    history.hidden = !reporte.historial?.length;
     if (reporte.historial?.length) {
-        history.hidden = false;
-        const list = history.querySelector('ol');
         for (const event of reporte.historial) {
             const row = document.createElement('li');
             row.textContent = [event.estado, new Date(event.fecha_actualizacion).toLocaleString('es-MX'), event.observaciones]
@@ -101,10 +130,11 @@ async function consultar() {
             list.append(row);
         }
     }
+    const closure = document.getElementById('comprobante-cierre');
+    closure.hidden = !reporte.comprobante;
+    closure.onclick = null;
     if (reporte.comprobante) {
-        const closure = document.getElementById('comprobante-cierre');
-        closure.hidden = false;
-        closure.addEventListener('click', () => {
+        closure.onclick = () => {
             const {folio, estado, fecha, codigo} = reporte.comprobante;
             const verification = new URL('/api/comprobantes/' + codigo, location.origin);
             const doc = 'Centinela Digital\nComprobante de conclusión\n' + folio + '\n' +
@@ -116,12 +146,13 @@ async function consultar() {
             link.download = folio + '-cierre.txt';
             link.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
-        });
+        };
     }
     const supplemental = document.getElementById('ampliar-reporte');
+    supplemental.hidden = !reporte.puede_ampliar;
+    supplemental.onsubmit = null;
     if (reporte.puede_ampliar) {
-        supplemental.hidden = false;
-        supplemental.addEventListener('submit', async event => {
+        supplemental.onsubmit = async event => {
             event.preventDefault();
             const status = document.getElementById('aviso-evaluacion');
             try {
@@ -138,12 +169,13 @@ async function consultar() {
             } finally {
                 event.submitter.disabled = false;
             }
-        });
+        };
     }
     const feedback = document.getElementById('evaluar-servicio');
+    feedback.hidden = !reporte.puede_evaluar;
+    feedback.onsubmit = null;
     if (reporte.puede_evaluar) {
-        feedback.hidden = false;
-        feedback.addEventListener('submit', async event => {
+        feedback.onsubmit = async event => {
             event.preventDefault();
             const status = document.getElementById('aviso-evaluacion');
             const button = event.submitter;
@@ -156,15 +188,33 @@ async function consultar() {
                 if (!response.ok) throw new Error((await response.json()).error);
                 status.textContent = 'Gracias. Tu evaluación quedó registrada.';
                 feedback.hidden = true;
+                await actualizarSeguimiento();
             } catch (error) {
                 status.textContent = error.message || 'No se pudo registrar la evaluación.';
             } finally {
                 button.disabled = false;
             }
-        });
+        };
     }
     aviso.hidden = true;
     document.getElementById('contenido-seguimiento').hidden = false;
 }
 
-consultar().catch(error => { aviso.textContent = error.message || 'No se pudo consultar el reporte.'; });
+async function actualizarSeguimiento() {
+    if (consultando || (document.hidden && ultimaConsulta)) return;
+    consultando = true;
+    try {
+        await consultar();
+    } catch (error) {
+        if (!ultimaConsulta) aviso.textContent = error.message || 'No se pudo consultar el reporte.';
+    } finally {
+        consultando = false;
+    }
+}
+
+actualizarSeguimiento();
+if (folio) {
+    window.addEventListener('pageshow', actualizarSeguimiento);
+    document.addEventListener('visibilitychange', actualizarSeguimiento);
+    window.setInterval(actualizarSeguimiento, 30_000);
+}
