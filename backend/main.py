@@ -13,7 +13,7 @@ import ssl
 from psycopg.types.json import Jsonb
 import psycopg
 from backend.database import connect, initialize
-from flask import Flask, g, jsonify, request, send_from_directory, redirect, send_file
+from flask import Flask, abort, g, jsonify, request, redirect, send_file, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -170,12 +170,15 @@ def report_json(item):
 
 @app.get("/api/health")
 def health():
-    one("SELECT 1")
+    try:
+        one("SELECT 1")
+    except psycopg.Error:
+        return fail("Base de datos no disponible.", 503)
     return jsonify({"ok": True, "servicio": "Centinela Digital"})
 
 def account_fields(item):
     name = input_text(item, "nombre", 150)
-    email = input_text(item, "correo", 150)
+    email = input_text(item, "correo", 150).lower()
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         email = ""
     password = item.get("contrasena")
@@ -191,7 +194,7 @@ def register():
     if not name or not email or not password:
         return fail("Escribe un nombre, un correo válido y una contraseña de 8 a 128 caracteres.")
     item = {"nombre": name, "correo": email, "contrasena": password}
-    if one("SELECT id_usuario FROM usuarios WHERE correo=%s", (item["correo"],)):
+    if one("SELECT id_usuario FROM usuarios WHERE LOWER(correo)=%s", (item["correo"],)):
         return fail("El correo ya está registrado.", 409)
     user_id = run(
         "INSERT INTO usuarios (nombre,correo,contrasena_hash) VALUES (%s,%s,%s)",
@@ -207,19 +210,35 @@ def login():
 @app.post("/api/auth/admin")
 def admin_login():
     return authenticate("administradores", "id_administrador")
-def authenticate(table, id_column):
+
+
+def password_matches(password_hash, password):
+    if check_password_hash(password_hash, password):
+        return True
+    # Keep accepting accidental surrounding spaces for existing credentials.
+    stripped = password.strip()
+    return bool(stripped and stripped != password and check_password_hash(password_hash, stripped))
+
+
+def authenticate(table, id_column, application_only=False):
     item = data()
     email = item.get("correo")
     if not isinstance(email, str):
         return fail("Escribe un correo válido.")
-    email = email.strip().lower()
-    user = one(f"SELECT * FROM {table} WHERE correo=%s AND activo=1", (email,))
-    
+    email = email.strip()
+    active = "" if application_only else " AND activo=1"
     password = item.get("contrasena")
-    if isinstance(password, str):
-        password = password.strip()  # Elimina espacios accidentales al pegar
+    if not isinstance(password, str) or not password:
+        return fail("Correo o contraseña incorrectos.", 401)
 
-    if not user or not isinstance(password, str) or not password or not check_password_hash(user["contrasena_hash"], password):
+    # Prefer the exact address for legacy accounts that differ only by case.
+    candidates = many(
+        f"SELECT * FROM {table} WHERE LOWER(correo)=%s{active} "
+        f"ORDER BY (correo=%s) DESC, {id_column}", (email.lower(), email),
+    )
+    user = next((account for account in candidates
+                 if password_matches(account["contrasena_hash"], password)), None)
+    if not user:
         return fail("Correo o contraseña incorrectos.", 401)
 
     if table == "administradores":
@@ -229,6 +248,11 @@ def authenticate(table, id_column):
         if (not isinstance(folio, str) or not folio or not user["folio_hash"]
                 or not secrets.compare_digest(user["folio_hash"], token_hash(folio))):
             return fail("Folio de administrador incorrecto.", 401)
+
+    if application_only:
+        token = authority_application_token(user[id_column])
+        g.db.commit()
+        return authority_application_response(token)
 
     token = secrets.token_urlsafe(32)
     run(f"INSERT INTO sesiones (token_hash,{id_column},expira) VALUES (%s,%s,CURRENT_TIMESTAMP + interval '12 hours')",
@@ -262,6 +286,9 @@ def update_user():
     validated = {"nombre": name, "correo": email}
     if any(key in item and not validated[key] for key in validated) or ("contrasena" in item and not password):
         return fail("Revisa el nombre, correo o contraseña. La contraseña admite de 8 a 128 caracteres.")
+    if "correo" in item and one("SELECT 1 FROM usuarios WHERE LOWER(correo)=%s AND id_usuario<>%s",
+                                (email, user_id)):
+        return fail("El correo ya está registrado.", 409)
     fields, values = [], []
     for key in ("nombre", "correo"):
         if key in item:
@@ -406,8 +433,17 @@ def create_legacy_report():
     detail = item.get("detalle", item.get("descripcion", ""))
     if isinstance(detail, dict):
         detail = json.dumps(detail, ensure_ascii=False)
-    if not detail:
+    if not isinstance(detail, str) or not detail.strip():
         return fail("La descripción del reporte es obligatoria.")
+    types = item.get("tipos_violencia", [])
+    if not isinstance(types, list) or any(type(value) is not int or not 1 <= value <= 2147483647 for value in types):
+        return fail("Selecciona tipos de violencia válidos.")
+    incident_date = item.get("fecha_hecho")
+    if incident_date is not None:
+        try:
+            incident_date = datetime.fromisoformat(incident_date)
+        except (TypeError, ValueError):
+            return fail("La fecha del incidente no es válida.")
     state = one("SELECT id_estado FROM estados_reporte WHERE nombre=%s LIMIT 1", ("Recibido",))
     folio = "CD-" + secrets.token_hex(8).upper()
     access_token = secrets.token_urlsafe(32)
@@ -417,9 +453,9 @@ def create_legacy_report():
         return fail("Inicia sesión para enviar un reporte registrado.", 401)
     report_id = run(
         "INSERT INTO reportes (folio,descripcion,fecha_hecho,es_anonimo,id_estado,acceso_hash,id_usuario,ocurrio_en_escuela) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
-        (folio, detail, item.get("fecha_hecho"), int(anonymous), state["id_estado"] if state else None, token_hash(access_token), user["id_usuario"] if user else None, school),
+        (folio, detail, incident_date, int(anonymous), state["id_estado"] if state else None, token_hash(access_token), user["id_usuario"] if user else None, school),
     )
-    for type_id in item.get("tipos_violencia", []):
+    for type_id in dict.fromkeys(types):
         run("INSERT INTO reporte_tipo_violencia (id_reporte,id_tipo_violencia) VALUES (%s,%s)", (report_id, type_id))
     move_report(report_id, RECEIVED)
     run("INSERT INTO avisos (id_reporte,personal,mensaje) VALUES (%s,TRUE,%s)",
@@ -534,7 +570,8 @@ def consult_report():
     if owner:
         fields += ("nivel_riesgo",)
     response = {key: report[key] for key in fields}
-    response["requiere_sesion"] = not bool(owner)
+    response["requiere_sesion"] = not owner and item["id_usuario"] is not None
+    response["seguimiento_interno"] = not owner and item["id_usuario"] is None
     response["respuesta_institucion"] = report["respuesta_institucion"] if owner else None
     if owner:
         response["ocurrio_en_escuela"] = report["ocurrio_en_escuela"]
@@ -553,10 +590,7 @@ def consult_report():
             "SELECT 1 FROM evaluaciones_servicio WHERE id_reporte=%s", (item["id_reporte"],),
         )
     if owner:
-        response["puede_ampliar"] = bool(one(
-            "SELECT 1 FROM canalizaciones WHERE id_reporte=%s AND evaluacion->>'informacion_suficiente'='false'",
-            (item["id_reporte"],),
-        ))
+        response["puede_ampliar"] = bool(pending_supplement(item))
     if owner and item["rol_reportante"]:
         response["rol_reportante"] = report["rol_reportante"]
         response["tipos"] = many(
@@ -574,12 +608,21 @@ def consult_report():
                 response["detalle"] = {key: detail.get(key) for key in DETAIL_FIELDS}
             elif report.get("descripcion"):
                 response["detalle"] = {"descripcion": report["descripcion"]}
-    if owner and item["id_estado"] in (REFERRED, REPLY, ATTENDED, CLOSED):
-        response["instituciones_canalizadas"] = many(
-            "SELECT i.nombre,i.telefono FROM envios_correo m JOIN instituciones i USING (id_institucion) "
+    if owner:
+        report_id = item["id_reporte"]
+        state = item["id_estado"]
+        destinations = many(
+            "SELECT i.nombre,i.telefono,m.fecha AS fecha_envio "
+            "FROM envios_correo m JOIN instituciones i USING (id_institucion) "
             "WHERE m.id_reporte=%s AND m.vigente AND m.estado='enviado' ORDER BY i.nombre",
-            (item["id_reporte"],),
+            (report_id,),
         )
+        if state in (REFERRAL_REVIEW, RETURNED) or destinations:
+            response["canalizacion"] = one(
+                "SELECT folio,fecha_evaluacion AS fecha_solicitud FROM canalizaciones WHERE id_reporte=%s",
+                (report_id,),
+            )
+            response["instituciones_canalizadas"] = destinations
     result = jsonify({"reporte": response})
     result.headers["Cache-Control"] = "no-store"
     return result
@@ -758,6 +801,60 @@ def authority_login():
     return authenticate("autoridades", "id_autoridad")
 
 
+APPLICATION_COOKIE = "centinela_solicitud_autoridad"
+APPLICATION_PATH = "/api/auth/autoridades/solicitud"
+APPLICATION_MAX_AGE = 30 * 24 * 60 * 60
+
+
+def authority_application_response(token, status=200, **fields):
+    response = jsonify({"token": token, **fields})
+    response.status_code = status
+    response.set_cookie(APPLICATION_COOKIE, token, max_age=APPLICATION_MAX_AGE, httponly=True,
+                        secure=request.is_secure or os.getenv("RENDER") == "true",
+                        samesite="Lax", path=APPLICATION_PATH)
+    return response
+
+
+def authority_application_token(authority_id):
+    token = secrets.token_urlsafe(32)
+    run("INSERT INTO sesiones (token_hash,id_autoridad,expira,solo_solicitud) "
+        "VALUES (%s,%s,CURRENT_TIMESTAMP + %s * interval '1 second',TRUE)",
+        (token_hash(token), authority_id, APPLICATION_MAX_AGE))
+    return token
+
+
+@app.post(APPLICATION_PATH)
+def sign_in_to_authority_application():
+    return authenticate("autoridades", "id_autoridad", application_only=True)
+
+
+@app.get(APPLICATION_PATH)
+def authority_application():
+    token = bearer() or request.cookies.get(APPLICATION_COOKIE)
+    application = token and one(
+        "SELECT a.nombre,a.correo,a.institucion,a.cargo,a.tipo_autoridad,a.activo,"
+        "p.fecha_revision::text AS fecha_revision FROM autoridades a JOIN sesiones s USING (id_autoridad) "
+        "LEFT JOIN comprobantes_autoridad p USING (id_autoridad) "
+        "WHERE s.token_hash=%s AND s.expira>CURRENT_TIMESTAMP AND s.solo_solicitud",
+        (token_hash(token),),
+    )
+    if not application:
+        return fail("Inicia sesión para consultar tu solicitud institucional.", 401)
+    application["estado"] = {1: "aprobada", 0: "pendiente", -1: "rechazada"}[application.pop("activo")]
+    return jsonify({"solicitud": application})
+
+
+@app.delete(APPLICATION_PATH)
+def close_authority_application():
+    token = bearer() or request.cookies.get(APPLICATION_COOKIE)
+    if token:
+        run("DELETE FROM sesiones WHERE token_hash=%s AND solo_solicitud", (token_hash(token),))
+        g.db.commit()
+    response = jsonify({"ok": True})
+    response.delete_cookie(APPLICATION_COOKIE, path=APPLICATION_PATH)
+    return response
+
+
 @app.post("/api/auth/autoridades/registro")
 def authority_registration():
     item = request.form
@@ -809,8 +906,11 @@ def authority_registration():
         "ON CONFLICT (id_autoridad) DO UPDATE SET nombre=EXCLUDED.nombre,contenido=EXCLUDED.contenido,"
         "fecha=CURRENT_TIMESTAMP,revisado_por=NULL,fecha_revision=NULL,observaciones=NULL",
         (authority_id, filename, content))
+    token = authority_application_token(authority_id)
     g.db.commit()
-    return jsonify({"mensaje": "Solicitud en revisión. Podrás iniciar sesión cuando un administrador valide tu comprobante."}), 201
+    return authority_application_response(
+        token, 201, mensaje="Solicitud en revisión. Podrás iniciar sesión cuando un administrador valide tu comprobante."
+    )
 
 
 @app.get("/api/canalizacion/autoridades")
@@ -908,15 +1008,20 @@ def manage_administrator(admin_id):
     return jsonify(result)
 
 
+def current_authority():
+    token = bearer()
+    return token and one(
+        "SELECT a.id_autoridad,a.tipo_autoridad,a.id_tipo_violencia FROM autoridades a JOIN sesiones s "
+        "USING (id_autoridad) WHERE s.token_hash=%s AND s.expira>CURRENT_TIMESTAMP "
+        "AND NOT s.solo_solicitud AND a.activo=1",
+        (token_hash(token),),
+    )
+
+
 def authority_required(function):
     @wraps(function)
     def decorated(*args, **kwargs):
-        token = bearer()
-        authority = token and one(
-            "SELECT a.id_autoridad,a.tipo_autoridad,a.id_tipo_violencia FROM autoridades a JOIN sesiones s "
-            "USING (id_autoridad) WHERE s.token_hash=%s AND s.expira>CURRENT_TIMESTAMP AND a.activo=1",
-            (token_hash(token),),
-        )
+        authority = current_authority()
         if not authority:
             return fail("Inicia sesión como autoridad autorizada.", 401)
         g.authority = authority
@@ -1325,11 +1430,7 @@ def authorized_case_worker(report_id):
     if admin:
         g.admin_id = admin["id_administrador"]
         return lock_case(report_id)
-    authority = one(
-        "SELECT a.id_autoridad,a.tipo_autoridad,a.id_tipo_violencia FROM autoridades a JOIN sesiones s "
-        "USING (id_autoridad) WHERE s.token_hash=%s AND s.expira>CURRENT_TIMESTAMP AND a.activo=1",
-        (token_hash(bearer()),),
-    )
+    authority = current_authority()
     if not authority:
         return None
     g.authority = authority
@@ -1729,6 +1830,13 @@ def reassign_institution(report_id):
     return dispatch_referral(report_id, case["nivel_riesgo"])
 
 
+def pending_supplement(report):
+    if report["id_estado"] not in (REVIEW, RETURNED):
+        return None
+    return one("SELECT id_autoridad FROM canalizaciones WHERE id_reporte=%s "
+               "AND evaluacion->>'informacion_suficiente'='false'", (report["id_reporte"],))
+
+
 @app.post("/api/reportes/consulta/ampliacion")
 def add_report_details():
     item = data()
@@ -1740,8 +1848,7 @@ def add_report_details():
     if not report or not tracking_owner(report) or report["id_estado"] not in (REVIEW, RETURNED):
         return fail("La ampliación no está disponible.", 404)
     report_id = report["id_reporte"]
-    review = one("SELECT id_autoridad FROM canalizaciones WHERE id_reporte=%s "
-                 "AND evaluacion->>'informacion_suficiente'='false'", (report_id,))
+    review = pending_supplement(report)
     if not review:
         return fail("No hay una solicitud de ampliación pendiente.", 409)
     record_event(report_id, "ampliacion", detail)
@@ -1817,7 +1924,12 @@ def home():
 
 @app.get("/<page>.html")
 def page(page):
-    return send_from_directory(FRONTEND / "templates", page + ".html")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", page) or not (FRONTEND / "templates" / (page + ".html")).is_file():
+        abort(404)
+    target = url_for("static", filename=f"templates/{page}.html")
+    if request.query_string:
+        target += "?" + request.query_string.decode("utf-8", errors="replace")
+    return redirect(target)
 
 @app.get("/healthz")
 def liveness():

@@ -107,6 +107,7 @@ CREATE TABLE IF NOT EXISTS autoridades (
 );
 ALTER TABLE sesiones ADD COLUMN IF NOT EXISTS id_autoridad BIGINT
     REFERENCES autoridades(id_autoridad) ON DELETE CASCADE;
+ALTER TABLE sesiones ADD COLUMN IF NOT EXISTS solo_solicitud BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE sesiones DROP CONSTRAINT IF EXISTS sesiones_check;
 ALTER TABLE sesiones DROP CONSTRAINT IF EXISTS sesiones_un_titular;
 ALTER TABLE sesiones ADD CONSTRAINT sesiones_un_titular

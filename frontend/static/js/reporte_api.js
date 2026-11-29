@@ -15,7 +15,9 @@ const pagina = location.pathname.split('/').pop();
 const rol = pagina === 'ReporteVicAno.html' ? 'victima' : 'testigo';
 const anonimo = flujo?.modalidad !== 'registrada';
 const claveEnvio = crypto.randomUUID();
-const token = sessionStorage.getItem('centinela_token');
+let token = sessionStorage.getItem('centinela_token');
+let reportante;
+const renovarSesion = document.getElementById('renovar-sesion-reporte');
 
 function volverASesion() {
     sessionStorage.setItem('centinela_regreso', pagina);
@@ -45,6 +47,7 @@ async function preparar() {
         }
         if (!sesion.ok) throw new Error('No se pudo cargar tu cuenta.');
         const {usuario} = await sesion.json();
+        reportante = usuario;
         document.querySelector('.header h1').textContent = rol === 'victima' ? 'Mi reporte (Víctima, registrado)' : 'Mi reporte (Testigo, registrado)';
         document.querySelector('.subtitle').textContent = 'Tu reporte quedará disponible en Mis reportes.';
         document.getElementById('nombre-reportante').value = usuario.nombre;
@@ -144,6 +147,16 @@ enviar.addEventListener('click', async () => {
             headers: anonimo ? {} : {Authorization: 'Bearer ' + token},
             body: datos
         });
+        if (!anonimo && respuesta.status === 401) {
+            if (sessionStorage.getItem('centinela_token') === token) {
+                sessionStorage.removeItem('centinela_token');
+                sessionStorage.removeItem('centinela_usuario');
+            }
+            renovarSesion.elements.correo.value = reportante.correo;
+            renovarSesion.hidden = false;
+            renovarSesion.elements.contrasena.focus();
+            return;
+        }
         const resultado = await respuesta.json().catch(() => ({}));
         if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo registrar el reporte.');
         sessionStorage.removeItem('centinela_flujo');
@@ -157,4 +170,40 @@ enviar.addEventListener('click', async () => {
         enviar.disabled = false;
     }
 });
+
+renovarSesion.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    const boton = evento.submitter;
+    boton.disabled = true;
+    aviso.textContent = '';
+    try {
+        const credenciales = Object.fromEntries(new FormData(renovarSesion));
+        const respuesta = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(credenciales)
+        });
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) throw new Error(resultado.error || 'No se pudo iniciar sesión.');
+        if (resultado.usuario.id !== reportante.id) {
+            await fetch('/api/auth/logout', {
+                method: 'POST', headers: {Authorization: 'Bearer ' + resultado.token}
+            }).catch(() => {});
+            throw new Error('Usa la misma cuenta con la que empezaste el reporte.');
+        }
+        token = resultado.token;
+        reportante = resultado.usuario;
+        sessionStorage.setItem('centinela_token', token);
+        sessionStorage.setItem('centinela_usuario', JSON.stringify(reportante));
+        renovarSesion.reset();
+        renovarSesion.hidden = true;
+        enviar.disabled = false;
+        enviar.click();
+    } catch (error) {
+        aviso.textContent = error.message;
+    } finally {
+        boton.disabled = false;
+    }
+});
+
 preparar().catch(error => { aviso.textContent = error.message; });

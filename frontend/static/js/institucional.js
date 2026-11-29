@@ -42,7 +42,7 @@ function handle(control, event, action) {
         const button = e.submitter || (control.tagName === 'BUTTON' ? control : null);
         if (button) button.disabled = true;
         try {
-            await action();
+            await action(e);
         } catch (error) {
             notice.textContent = error.message;
             notice.scrollIntoView({block: 'nearest'});
@@ -56,7 +56,15 @@ const values = form => Object.fromEntries(new FormData(form));
 
 if (byId('acceso')) {
     const form = byId('acceso');
-    handle(form, 'submit', async () => {
+    handle(form, 'submit', async event => {
+        const consultarSolicitud = !admin && event.submitter?.value === 'solicitud';
+        if (consultarSolicitud) {
+            await api('/auth/autoridades/solicitud', 'POST', values(form));
+            sessionStorage.removeItem('centinela_solicitud_autoridad');
+            localStorage.setItem('centinela_consultar_solicitud', '1');
+            location.replace('cuenta.html');
+            return;
+        }
         const result = await api('/auth/' + role, 'POST', values(form));
         sessionStorage.setItem(sessionKey, result.token);
         location.replace(panelPage);
@@ -79,10 +87,10 @@ if (byId('registro-autoridad')) {
     }).catch(error => { notice.textContent = error.message; });
     handle(form, 'submit', async () => {
         const payload = new FormData(form);
-        const response = await api('/auth/autoridades/registro', 'POST', payload);
-        form.reset();
-        updateType();
-        notice.textContent = response.mensaje;
+        await api('/auth/autoridades/registro', 'POST', payload);
+        sessionStorage.removeItem('centinela_solicitud_autoridad');
+        localStorage.setItem('centinela_consultar_solicitud', '1');
+        location.replace('cuenta.html');
     });
 }
 

@@ -151,6 +151,13 @@
           <button class="btn-formulario" id="enviar-reporte" type="button">Enviar reporte <span aria-hidden="true">→</span></button>
         </div>
       </section>
+      <form id="renovar-sesion-reporte" class="flujo-reporte" hidden>
+        <h2>Vuelve a iniciar sesión para enviar tu reporte</h2>
+        <p>Los datos y la evidencia siguen en este formulario.</p>
+        <label>Correo electrónico <input type="email" name="correo" autocomplete="username" required></label>
+        <label>Contraseña <input type="password" name="contrasena" autocomplete="current-password" required></label>
+        <button class="btn-formulario" type="submit">Iniciar sesión y enviar</button>
+      </form>
       <p id="aviso-reporte" role="alert"></p>
     </main>
   </div>

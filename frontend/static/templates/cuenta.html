@@ -16,6 +16,20 @@
     <main class="cuenta-contenedor">
         <section class="cuenta-panel">
 
+            <p id="error-solicitud-autoridad" role="status"></p>
+            <section id="solicitud-autoridad-cuenta" hidden aria-labelledby="titulo-solicitud-autoridad">
+                <h2 id="titulo-solicitud-autoridad">Cuenta institucional</h2>
+                <p id="estado-solicitud-autoridad" role="status"></p>
+                <dl class="datos-cuenta lista-datos-cuenta">
+                    <div><dt>Nombre</dt><dd data-solicitud="nombre"></dd></div>
+                    <div><dt>Correo electrónico</dt><dd data-solicitud="correo"></dd></div>
+                    <div><dt>Institución</dt><dd data-solicitud="institucion"></dd></div>
+                    <div><dt>Cargo</dt><dd data-solicitud="cargo"></dd></div>
+                </dl>
+                <a id="ingresar-como-autoridad" class="boton-cuenta" href="acceso_autoridad.html" hidden>Ingresar a mi cuenta de autoridad</a>
+                <button id="cerrar-solicitud-autoridad" class="boton-cuenta boton-cuenta-claro" type="button">Cerrar sesión institucional</button>
+            </section>
+
             <div id="cuenta-acceso">
                 <h1>Mi cuenta</h1>
                 <p>Inicia sesión o crea una cuenta para consultar tus reportes registrados.</p>
@@ -45,6 +59,12 @@
                         <h2>Crear una cuenta</h2>
                         <p>Regístrate para guardar y consultar tu información.</p>
                         <a class="boton-cuenta" href="registro.html">Registrarme</a>
+                    </article>
+
+                    <article class="tarjeta-opcion-cuenta">
+                        <h2>Cuenta institucional</h2>
+                        <a class="boton-cuenta" href="registro_autoridad.html">Solicitar cuenta</a>
+                        <a href="acceso_autoridad.html">Consultar solicitud o ingresar</a>
                     </article>
 
                     <article class="tarjeta-opcion-cuenta tarjeta-opcion-ancha" id="acceso-anonimo-cuenta">
@@ -103,5 +123,6 @@
     </main>
 
     <script src="../js/auth.js"></script>
+    <script src="../js/solicitud_autoridad.js" defer></script>
 </body>
 </html>

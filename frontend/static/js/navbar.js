@@ -52,4 +52,7 @@
   </header>`;
 
   document.currentScript.insertAdjacentHTML('beforebegin', html);
+  const applicationScript = document.createElement('script');
+  applicationScript.src = new URL('solicitud_autoridad.js', document.currentScript.src);
+  document.head.append(applicationScript);
 })();
