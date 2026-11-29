@@ -10,6 +10,7 @@
     <script src="../js/resultados_busqued.js" defer></script>
     <link rel="stylesheet" href="../css/paginas.css">
     <link rel="stylesheet" href="../css/resultados.css">
+    <script src="../js/imagenes_instituciones.js"></script>
 </head>
 <body class="pagina-resultados pagina-app">
     <script src="../js/navbar.js"></script>
@@ -48,29 +49,6 @@
         </div>
 
     </main>
-
-    <script>
-        const respaldo = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 32 32%27 fill=%27none%27 stroke=%27%23c56ed3%27 stroke-width=%271.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 21h18M5 21V7l7-4 7 4v14M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4%27/%3E%3C/svg%3E";
-        const lista = document.getElementById('listaResultados');
-        function agregarImagenes() {
-            lista.querySelectorAll('.tarjeta-resultado:not([data-imagen])').forEach(function (tarjeta) {
-                tarjeta.dataset.imagen = '1';
-                const enlace = tarjeta.querySelector('.boton-ver');
-                const id = enlace ? new URL(enlace.href, location.href).searchParams.get('id') : null;
-                if (!id) return;
-                const caja = document.createElement('div');
-                caja.className = 'imagen-resultado';
-                const img = document.createElement('img');
-                img.alt = 'Imagen de la institución';
-                img.onerror = function () { img.onerror = null; img.src = respaldo; };
-                img.src = '../img/' + id + '.png';
-                caja.appendChild(img);
-                tarjeta.insertBefore(caja, tarjeta.firstChild);
-            });
-        }
-        new MutationObserver(agregarImagenes).observe(lista, { childList: true });
-        agregarImagenes();
-    </script>
 
 </body>
 </html>
