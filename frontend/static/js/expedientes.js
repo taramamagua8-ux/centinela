@@ -142,7 +142,7 @@ if (sessionStorage.getItem(sessionKey)) {
             : caseItem.tipos.includes(worker.id_tipo_violencia)).map(worker => [worker.id_autoridad, worker.nombre]);
     }
 
-    async function openCase(id, showEvidenceAfterSave = false) {
+    async function openCase(id) {
         const info = await api('/expedientes/' + id);
         const item = info.caso;
         const summary = records.casos.find(x => x.id_reporte === id);
@@ -177,16 +177,10 @@ if (sessionStorage.getItem(sessionKey)) {
         notes.append(node('summary', 'Bitácora de atenciones y acciones'));
         for (const entry of info.bitacora) appendField(notes, [entry.fecha, entry.autor, entry.clase].filter(Boolean).join(' · '), entry.detalle);
         panel.append(notes);
-        const files = node('details');
-        files.open = showEvidenceAfterSave;
-        files.append(node('summary', 'Evidencias'));
-        showEvidence(files, info.evidencias, '/reportes/' + id + '/evidencias');
-        panel.append(files);
-
         const update = async (suffix, data) => {
             await api(path + suffix, 'POST', data);
             await reloadRecords();
-            await openCase(id, suffix === '/evidencias');
+            await openCase(id);
             notice.textContent = 'Cambio guardado.';
         };
 
@@ -195,37 +189,6 @@ if (sessionStorage.getItem(sessionKey)) {
         }, data => update('/clasificacion', {tipo_violencia: Number(data.tipo_violencia)}));
         if (![4, 8].includes(item.id_estado)) {
             const staff = eligible(summary);
-            if (staff.length) operationForm(panel, item.responsable_id ? 'Reasignar responsable' : 'Asignar responsable', form => {
-                choiceField(form, 'responsable_id', 'Autoridad responsable', staff);
-            }, data => update('/asignar', {responsable_id: Number(data.responsable_id)}));
-
-            const operationNames = [['atencion', 'Registrar atención'], ['nota', 'Agregar observaciones'],
-                ['intervencion', 'Registrar resultado de intervención'], ['correccion', 'Corregir narrativa'],
-                ['persona', 'Registrar persona involucrada']];
-            for (const [kind, title] of operationNames) operationForm(panel, title, form => {
-                if (kind === 'persona') {
-                    choiceField(form, 'tipo_participacion', 'Participación', [['testigo', 'Testigo'], ['afectado', 'Afectado'], ['otra', 'Otra']]);
-                    if (!item.es_anonimo) textField(form, 'nombre', 'Nombre', 'text', false);
-                }
-                textField(form, 'detalle', 'Descripción');
-            }, data => update('/acciones', {...data, clase: kind}));
-
-            operationForm(files, 'Adjuntar evidencia', form => {
-                const options = [['expediente', 'Expediente']];
-                if (evaluation) options.push(['canalizacion', 'Canalización']);
-                const attention = info.bitacora.filter(x => x.clase === 'atencion');
-                if (attention.length) options.push(['atencion', 'Atención específica']);
-                const target = choiceField(form, 'uso', 'Destino', options);
-                const session = choiceField(form, 'id_evento', 'Atención vinculada', attention.map(x => [x.id_evento, x.fecha + ' · ' + x.autor]));
-                session.disabled = true;
-                session.parentElement.hidden = true;
-                target.addEventListener('change', () => {
-                    session.disabled = target.value !== 'atencion';
-                    session.parentElement.hidden = session.disabled;
-                });
-                textField(form, 'archivo', 'Archivo (hasta 10 MB)', 'file');
-            }, (_, form) => update('/evidencias', new FormData(form)));
-
             function activityFields(form, task) {
                 const responsible = choiceField(form, 'responsable_id', 'Responsable', staff);
                 const title = textField(form, 'descripcion', 'Actividad');
@@ -233,28 +196,14 @@ if (sessionStorage.getItem(sessionKey)) {
                 const repeat = textField(form, 'recurrencia_dias', 'Repetir cada cuántos días (opcional)', 'number', false);
                 repeat.min = 1;
                 repeat.max = 365;
-                if (!task) {
-                    const end = textField(form, 'fin_recurrencia', 'Última fecha de la programación preventiva', 'date', false);
-                    end.parentElement.hidden = true;
-                    repeat.addEventListener('input', () => {
-                        end.required = Boolean(repeat.value);
-                        end.parentElement.hidden = !end.required;
-                        if (!end.required) end.value = '';
-                    });
-                }
-                if (task) {
-                    responsible.value = task.responsable_id;
-                    title.value = task.descripcion;
-                    due.value = task.vence;
-                    repeat.value = task.recurrencia_dias ?? '';
-                }
+                responsible.value = task.responsable_id;
+                title.value = task.descripcion;
+                due.value = task.vence;
+                repeat.value = task.recurrencia_dias ?? '';
             }
             const saveActivity = (data, item = {}) => update('/actividad', {...data, ...item,
                 responsable_id: Number(data.responsable_id), recurrencia_dias: Number(data.recurrencia_dias) || null});
 
-            if (staff.length) operationForm(panel, 'Programar actividad o próxima atención', form => activityFields(form),
-                data => saveActivity(data, {accion: 'crear'}));
-            else panel.append(node('p', 'Para programar una actividad, primero habilita una autoridad compatible con el caso.'));
             for (const task of info.actividades) {
                 const row = node('details');
                 row.append(node('summary', task.vence + ' · ' + task.descripcion + (task.vencida ? ' · Vencida' : '')));
