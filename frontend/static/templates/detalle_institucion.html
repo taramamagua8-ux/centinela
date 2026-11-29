@@ -10,6 +10,7 @@
     <script src="../js/detalle_institucion.js" defer></script>
     <link rel="stylesheet" href="../css/paginas.css">
     <link rel="stylesheet" href="../css/detalle.css">
+    <script src="../js/imagenes_instituciones.js"></script>
 </head>
 <body class="pagina-resultados pagina-app">
     <script src="../js/navbar.js"></script>
@@ -52,14 +53,6 @@
         <a href="directorio.html" class="boton volver">Volver al directorio</a>
 
     </main>
-
-    <script>
-        const respaldo = "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27-4 -4 32 32%27 fill=%27none%27 stroke=%27%23c56ed3%27 stroke-width=%271.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M3 21h18M5 21V7l7-4 7 4v14M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4%27/%3E%3C/svg%3E";
-        const imagenInstitucion = document.getElementById('imagenInstitucion');
-        const idInstitucion = new URLSearchParams(location.search).get('id');
-        imagenInstitucion.onerror = function () { imagenInstitucion.onerror = null; imagenInstitucion.src = respaldo; };
-        imagenInstitucion.src = idInstitucion ? '../img/' + idInstitucion + '.png' : respaldo;
-    </script>
 
 </body>
 </html>

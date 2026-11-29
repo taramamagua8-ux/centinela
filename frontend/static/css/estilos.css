@@ -7148,3 +7148,114 @@ body.pagina-videos .ayuda-videos :focus-visible { outline-color: #fff; }
     border-radius: 50%;
     background: #a61e48;
 }
+
+/* =========================================================
+   ESTADÍSTICAS: botón en Descubre más + página estadisticas.html
+   (pegar al FINAL de estilos.css)
+   ========================================================= */
+
+/* ---- Bloque con botón en Descubre más ---- */
+.cta-estadisticas {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: clamp(18px, 4vw, 40px);
+    width: min(100% - 40px, 1100px);
+    margin: 34px auto 0;
+    padding: clamp(22px, 4vw, 36px) clamp(22px, 4vw, 48px);
+    border: 1px solid #ecc6e6;
+    border-radius: 22px;
+    background: linear-gradient(115deg, #fff 0%, #fbeefa 100%);
+    box-shadow: 0 10px 28px rgba(146, 59, 97, .12);
+}
+.cta-estadisticas h2 { margin: 0 0 8px; color: #9a477f; font-size: clamp(1.15rem, 2.4vw, 1.5rem); }
+.cta-estadisticas p  { margin: 0; color: #5e5360; font-size: .95rem; line-height: 1.5; }
+.cta-estadisticas-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    background: linear-gradient(115deg, #923b61, #b45c9d);
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: .03em;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(146, 59, 97, .3);
+    transition: transform .3s, box-shadow .3s;
+}
+.cta-estadisticas-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cta-estadisticas-btn:hover,
+.cta-estadisticas-btn:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(146, 59, 97, .38); }
+.cta-estadisticas-btn:focus-visible { outline: 2px solid #923b61; outline-offset: 3px; }
+@media (max-width: 700px) {
+    .cta-estadisticas { grid-template-columns: 1fr; text-align: center; }
+    .cta-estadisticas-btn { justify-content: center; }
+}
+
+/* ---- Página de estadísticas ---- */
+.pagina-estadisticas .est-seccion { margin-top: 38px; }
+.est-encabezado { margin-bottom: 18px; }
+.est-num {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: #923b61;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+.est-encabezado h2 { margin: 0 0 8px; color: #9a477f; font-size: clamp(1.2rem, 2.6vw, 1.6rem); }
+.est-encabezado p  { margin: 0; color: #5e5360; font-size: .98rem; line-height: 1.55; max-width: 80ch; }
+
+.est-rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+.est-rejilla.tres { grid-template-columns: repeat(3, 1fr); }
+.est-figura {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #ecd3e8;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(146, 59, 97, .10);
+}
+.est-figura.ancha { grid-column: 1 / -1; }
+.est-figura figcaption { padding: 10px 16px 12px; color: #7a6a7d; font-size: .8rem; font-weight: 600; }
+
+.est-marco { aspect-ratio: 4 / 3; background: #fff; }
+.est-marco.panoramica { aspect-ratio: 16 / 7; }
+.est-marco.cuadrada   { aspect-ratio: 1 / 1; }
+.est-marco img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Recuadro cuando todavía no hay imagen */
+.est-marco.sin-imagen {
+    display: grid;
+    place-items: center;
+    margin: 12px;
+    border: 2px dashed #c98bbf;
+    border-radius: 12px;
+    background: repeating-linear-gradient(45deg, #fdf5fc, #fdf5fc 12px, #f9e6f6 12px, #f9e6f6 24px);
+}
+.est-marco.sin-imagen img { display: none; }
+.est-marco.sin-imagen::before {
+    content: "Espacio para imagen\A" attr(data-archivo);
+    white-space: pre-line;
+    padding: 12px;
+    color: #923b61;
+    font-size: .9rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.est-fuentes ul { margin: 0; padding-left: 20px; color: #5e5360; line-height: 1.9; }
+.est-fuentes a  { color: #923b61; font-weight: 700; }
+
+@media (max-width: 800px) {
+    .est-rejilla, .est-rejilla.tres { grid-template-columns: 1fr; }
+    .est-marco.panoramica { aspect-ratio: 4 / 3; }
+}
