@@ -161,6 +161,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(tracking["canalizacion"]["folio"], referrals[0]["folio_canalizacion"])
         self.assertTrue(tracking["canalizacion"]["fecha_solicitud"])
         self.assertEqual(tracking["instituciones_canalizadas"], [])
+        self.assertNotIn("orientacion_institucional", tracking)
         self.assertNotIn("Caso ficticio", str(tracking))
         self.assertEqual(referrals[0]["prioridad"], "Alta")
         self.assertTrue(referrals[0]["fecha_evaluacion"])
@@ -172,7 +173,9 @@ class IntegrationTests(unittest.TestCase):
             with patch("backend.main.deliver_email", side_effect=[OSError("error simulado"), None, None, None]) as mail:
                 approval = {"accion": "aprobar", "instituciones": destinations}
                 post(intake + "/decision", approval, admin, 502)
-                partial = post("/reportes/consulta", folio)["reporte"]["instituciones_canalizadas"]
+                partial_tracking = post("/reportes/consulta", folio)["reporte"]
+                self.assertNotIn("orientacion_institucional", partial_tracking)
+                partial = partial_tracking["instituciones_canalizadas"]
                 self.assertEqual(len(partial), 1)
                 self.assertTrue(partial[0]["fecha_envio"])
                 post(intake + "/decision", approval, admin)
@@ -184,6 +187,11 @@ class IntegrationTests(unittest.TestCase):
             "resumen_publico": "Respuesta pública"}, admin, 201)
         published = post("/reportes/consulta", folio)["reporte"]
         self.assertEqual(published["respuesta_institucion"], "Respuesta pública")
+        orientation_details = published["orientacion_institucional"]
+        self.assertEqual(orientation_details["valoracion"], payload["valoracion"])
+        self.assertEqual(orientation_details["propuesta"], payload["propuesta"])
+        self.assertEqual(orientation_details["nivel_atencion"], payload["nivel_atencion"])
+        self.assertEqual(orientation_details["riesgo_inmediato"], payload["riesgo_inmediato"])
         self.assertEqual([item["nombre"] for item in published["instituciones_canalizadas"]],
                          ["Institución A", "Institución B"])
         with patch.dict(os.environ, {"CENTINELA_SMTP_HOST": "example.invalid", "CENTINELA_SMTP_FROM": "alert@example.invalid"}):
