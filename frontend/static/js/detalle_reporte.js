@@ -5,7 +5,7 @@ const folio = location.hash.slice(1) || new URLSearchParams(location.search).get
 let ultimaConsulta;
 let consultando = false;
 
-function mostrarDato(etiqueta, valor, anchoCompleto = false) {
+function mostrarDato(etiqueta, valor, anchoCompleto = false, lista = resumen) {
     if (!valor) return;
     const fila = document.createElement('div');
     fila.classList.toggle('dato-reporte-ancho', anchoCompleto);
@@ -14,7 +14,7 @@ function mostrarDato(etiqueta, valor, anchoCompleto = false) {
     const dato = document.createElement('dd');
     dato.textContent = valor;
     fila.append(termino, dato);
-    resumen.append(fila);
+    lista.append(fila);
 }
 
 function parrafo(texto, clase) {
@@ -25,6 +25,26 @@ function parrafo(texto, clase) {
 }
 
 function mostrarOrientacion(reporte) {
+    const evaluacion = reporte.orientacion_institucional;
+    if (evaluacion) {
+        const lista = document.createElement('dl');
+        lista.className = 'datos-detalle-reporte';
+        const campos = [
+            ['Valoración del caso', evaluacion.valoracion, true],
+            ['Propuesta de atención', evaluacion.propuesta, true],
+            ['Nivel de riesgo', evaluacion.nivel_riesgo],
+            ['Prioridad', evaluacion.prioridad],
+            ['Nivel de atención', evaluacion.nivel_atencion],
+            ['Vencimiento', evaluacion.vence?.split('-').reverse().join('/')],
+            ['Riesgo inmediato', evaluacion.riesgo_inmediato == null ? null : evaluacion.riesgo_inmediato ? 'Sí' : 'No'],
+            ['Factores de riesgo', evaluacion.factores, true],
+            ['Observaciones de la evaluación', evaluacion.observaciones_evaluacion, true],
+        ];
+        for (const [etiqueta, valor, anchoCompleto] of campos) {
+            mostrarDato(etiqueta, valor, anchoCompleto, lista);
+        }
+        respuestaInstitucion.append(lista);
+    }
     if (reporte.respuesta_institucion) {
         respuestaInstitucion.append(parrafo(reporte.respuesta_institucion, 'respuesta-publicada-reporte'));
         document.getElementById('directorio-reporte').hidden = true;

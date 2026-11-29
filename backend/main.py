@@ -623,6 +623,16 @@ def consult_report():
                 (report_id,),
             )
             response["instituciones_canalizadas"] = destinations
+        if destinations and state in (REFERRED, REPLY, ATTENDED, CLOSED):
+            response["orientacion_institucional"] = one(
+                "SELECT valoracion,propuesta,nivel_riesgo,prioridad,vence::text AS vence, "
+                "evaluacion->>'nivel_atencion' AS nivel_atencion, "
+                "evaluacion->>'factores' AS factores, "
+                "evaluacion->'riesgo_inmediato' AS riesgo_inmediato, "
+                "evaluacion->>'observaciones_evaluacion' AS observaciones_evaluacion "
+                "FROM canalizaciones WHERE id_reporte=%s",
+                (report_id,),
+            )
     result = jsonify({"reporte": response})
     result.headers["Cache-Control"] = "no-store"
     return result
