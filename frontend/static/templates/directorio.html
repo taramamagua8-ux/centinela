@@ -7,10 +7,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
     <script src="../js/catalogo_instituciones.js" defer></script>
+    <script src="../js/violencias.js" defer></script>
     <script src="../js/directorio.js" defer></script>
     <link rel="stylesheet" href="../css/paginas.css">
     <link rel="stylesheet" href="../css/directorio.css">
     <script src="../js/iconos_instituciones.js" defer></script>
+    <style>
+        .titulo-violencia { display: block; font-weight: 800; }
+        .detalle-violencia { display: block; font-size: .82rem; font-weight: 500; opacity: .85; }
+        .ayuda-violencias { margin: -6px 0 16px; line-height: 1.6; }
+    </style>
 </head>
 
 <body class="pagina-directorio pagina-app">
@@ -20,74 +26,96 @@
     <main class="contenido-pagina">
 
         <section class="hero" aria-labelledby="titulo-directorio">
-            <h1 id="titulo-directorio">Directorio de apoyo</h1>
-            <p>Encuentra instituciones y servicios de apoyo relacionados con situaciones de violencia.</p>
+            <h1 id="titulo-directorio" data-en="Support directory">Directorio de apoyo</h1>
+            <p data-en="Find institutions and support services related to situations of violence.">Encuentra instituciones y servicios de apoyo relacionados con situaciones de violencia.</p>
         </section>
 
         <form id="formularioBusqueda" class="tarjeta buscador-tarjeta" action="resultados_busqued.html" method="get" role="search">
-                <label for="busqueda">Buscar institución o servicio</label>
+                <label for="busqueda" data-en="Search institution or service">Buscar institución o servicio</label>
                 <div class="campo-busqueda">
                     <input type="search" id="busqueda" name="q"
-                           placeholder="Ej. Chimalhuacán o atención psicológica" autocomplete="off" required>
-                    <button class="boton" type="submit">Buscar <span aria-hidden="true">→</span></button>
+                           placeholder="Ej. Chimalhuacán o atención psicológica"
+                           data-en-placeholder="E.g. Chimalhuacán or psychological care"
+                           autocomplete="off" required>
+                    <button class="boton" type="submit"><span data-en="Search">Buscar</span> <span aria-hidden="true">→</span></button>
                 </div>
+                <div id="filtroViolencia" class="filtro-violencia-contenedor"></div>
                 <ul class="sugerencias-directorio" id="sugerenciasBusqueda" hidden></ul>
             </form>
 
         <section class="tarjeta mapa-directorio" aria-labelledby="titulo-mapa">
             <span class="icono-mapa" aria-hidden="true"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
             <div class="texto-mapa">
-                <h2 id="titulo-mapa">Mapa de instituciones</h2>
-                <p>Consulta en un mapa la ubicación de las instituciones del directorio.</p>
+                <h2 id="titulo-mapa" data-en="Institutions map">Mapa de instituciones</h2>
+                <p data-en="See the location of the directory institutions on a map.">Consulta en un mapa la ubicación de las instituciones del directorio.</p>
             </div>
-            <a class="boton" href="mapa_insti.html">Abrir mapa <span aria-hidden="true">→</span></a>
+            <a class="boton" href="mapa_insti.html"><span data-en="Open map">Abrir mapa</span> <span aria-hidden="true">→</span></a>
         </section>
 
         <section class="tarjeta" aria-labelledby="categorias-directorio">
-            <h2 id="categorias-directorio">Categorías de atención</h2>
+            <h2 id="categorias-directorio" data-en="Care categories">Categorías de atención</h2>
 
             <div class="categorias-directorio">
-                <button type="button" class="tarjeta-categoria" data-busqueda="psicologica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/><path d="M12 3v2M8 4l1 1.6M16 4l-1 1.6"/></svg></span><span class="nombre">Atención psicológica</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="tarjeta-categoria" data-busqueda="juridica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M6 7h12"/><path d="M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span><span class="nombre">Asesoría jurídica</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="tarjeta-categoria" data-busqueda="medica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 12v5M9.5 14.5h5"/></svg></span><span class="nombre">Servicios médicos</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="tarjeta-categoria" data-busqueda="proteccion"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nombre">Protección y seguridad</span><span aria-hidden="true">↗</span></button>
-                <button type="button" class="tarjeta-categoria" data-busqueda="social"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg></span><span class="nombre">Apoyo comunitario</span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="psicologica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z"/><path d="M12 3v2M8 4l1 1.6M16 4l-1 1.6"/></svg></span><span class="nombre" data-en="Psychological care">Atención psicológica</span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="juridica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 21h14M6 7h12"/><path d="M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg></span><span class="nombre" data-en="Legal advice">Asesoría jurídica</span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="medica"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M12 12v5M9.5 14.5h5"/></svg></span><span class="nombre" data-en="Medical services">Servicios médicos</span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="proteccion"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nombre" data-en="Protection and safety">Protección y seguridad</span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="social"><span class="icono"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg></span><span class="nombre" data-en="Community support">Apoyo comunitario</span><span aria-hidden="true">↗</span></button>
+            </div>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="violencias-directorio">
+            <h2 id="violencias-directorio" data-en="Violence types from the violentometer">Tipos de violencia del violentómetro</h2>
+            <p class="ayuda-violencias" data-en="Select a type to see the institutions that attend it.">Selecciona un tipo para ver las instituciones que lo atienden.</p>
+
+            <div class="categorias-directorio">
+                <button type="button" class="tarjeta-categoria" data-busqueda="Violencia psicológica"><span class="icono" aria-hidden="true">1</span><span class="nombre"><span class="titulo-violencia" data-en="Psychological">Psicológica</span><span class="detalle-violencia" data-en="Insults, threats, control">Insultos, amenazas, control</span></span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="Violencia económica"><span class="icono" aria-hidden="true">2</span><span class="nombre"><span class="titulo-violencia" data-en="Economic">Económica</span><span class="detalle-violencia" data-en="Control of money, denial of resources">Control del dinero, negación de recursos</span></span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="Violencia patrimonial"><span class="icono" aria-hidden="true">3</span><span class="nombre"><span class="titulo-violencia" data-en="Patrimonial">Patrimonial</span><span class="detalle-violencia" data-en="Withholding or damaging belongings and documents">Retención o daño de bienes y documentos</span></span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="Violencia física"><span class="icono" aria-hidden="true">4</span><span class="nombre"><span class="titulo-violencia" data-en="Physical">Física</span><span class="detalle-violencia" data-en="Hitting, pushing, restraint">Golpes, empujones, sujeción</span></span><span aria-hidden="true">↗</span></button>
+                <button type="button" class="tarjeta-categoria" data-busqueda="Violencia sexual"><span class="icono" aria-hidden="true">5</span><span class="nombre"><span class="titulo-violencia" data-en="Sexual">Sexual</span><span class="detalle-violencia" data-en="Sexual contact or pressure without consent">Contacto o presión sexual sin consentimiento</span></span><span aria-hidden="true">↗</span></button>
             </div>
         </section>
 
         <section class="tarjeta" aria-labelledby="instituciones-directorio">
-            <h2 id="instituciones-directorio">Instituciones destacadas</h2>
+            <h2 id="instituciones-directorio" data-en="Featured institutions">Instituciones destacadas</h2>
 
             <div class="instituciones-directorio">
 
                 <article class="tarjeta-institucion-directorio">
                     <h3>Línea Sin Violencia</h3>
-                    <p>Orientación para mujeres en situación de violencia.</p>
+                    <p data-en="Guidance for women in situations of violence.">Orientación para mujeres en situación de violencia.</p>
                     <div>
-                        <span class="etiqueta">Psicológico</span>
-                        <span class="etiqueta">Jurídico</span>
+                        <span class="etiqueta" data-en="Psychological">Psicológico</span>
+                        <span class="etiqueta" data-en="Legal">Jurídico</span>
+                        <span class="etiqueta" data-en="Physical violence">Violencia física</span>
+                        <span class="etiqueta" data-en="Sexual violence">Violencia sexual</span>
                     </div>
-                    <a href="detalle_institucion.html?id=linea-sin-violencia" class="enlace-institucion-directorio">Ver detalles <span aria-hidden="true">→</span></a>
+                    <a href="detalle_institucion.html?id=linea-sin-violencia" class="enlace-institucion-directorio"><span data-en="View details">Ver detalles</span> <span aria-hidden="true">→</span></a>
                 </article>
 
                 <article class="tarjeta-institucion-directorio">
                     <h3>Dirección de las Mujeres de Chimalhuacán</h3>
-                    <p>Área municipal de atención y orientación para mujeres.</p>
+                    <p data-en="Municipal area for care and guidance for women.">Área municipal de atención y orientación para mujeres.</p>
                     <div>
-                        <span class="etiqueta">Mujeres</span>
-                        <span class="etiqueta">Orientación</span>
+                        <span class="etiqueta" data-en="Women">Mujeres</span>
+                        <span class="etiqueta" data-en="Guidance">Orientación</span>
+                        <span class="etiqueta" data-en="Psychological violence">Violencia psicológica</span>
+                        <span class="etiqueta" data-en="Economic violence">Violencia económica</span>
                     </div>
-                    <a href="detalle_institucion.html?id=direccion-mujeres" class="enlace-institucion-directorio">Ver detalles <span aria-hidden="true">→</span></a>
+                    <a href="detalle_institucion.html?id=direccion-mujeres" class="enlace-institucion-directorio"><span data-en="View details">Ver detalles</span> <span aria-hidden="true">→</span></a>
                 </article>
 
                 <article class="tarjeta-institucion-directorio">
                     <h3>CEAVEM Regional Oriente - CROSA</h3>
-                    <p>Atención y orientación para víctimas de delitos.</p>
+                    <p data-en="Care and guidance for victims of crimes.">Atención y orientación para víctimas de delitos.</p>
                     <div>
-                        <span class="etiqueta">Víctimas</span>
-                        <span class="etiqueta">Jurídico</span>
+                        <span class="etiqueta" data-en="Victims">Víctimas</span>
+                        <span class="etiqueta" data-en="Legal">Jurídico</span>
+                        <span class="etiqueta" data-en="Physical violence">Violencia física</span>
+                        <span class="etiqueta" data-en="Patrimonial violence">Violencia patrimonial</span>
                     </div>
-                    <a href="detalle_institucion.html?id=ceavem-oriente" class="enlace-institucion-directorio">Ver detalles <span aria-hidden="true">→</span></a>
+                    <a href="detalle_institucion.html?id=ceavem-oriente" class="enlace-institucion-directorio"><span data-en="View details">Ver detalles</span> <span aria-hidden="true">→</span></a>
                 </article>
 
             </div>
