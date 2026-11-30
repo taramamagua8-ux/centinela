@@ -47,3 +47,7 @@
 .pin-mapa span { width: 34px; height: 34px; }
 .popup-mapa { margin: 0; padding: 0 0 0 16px; }
 .popup-mapa li { margin: 6px 0; line-height: 1.4; }
+
+/* Recuadro con icono */
+.imagen-tarjeta { display: flex; flex-shrink: 0; height: 120px; align-items: center; justify-content: center; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #fff1fb, #f5d2f0); }
+.imagen-tarjeta img { width: 100%; height: 100%; object-fit: contain; }
