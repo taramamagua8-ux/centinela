@@ -495,7 +495,7 @@
                 <!-- MINIATURA DE LA INFOGRAFÍA -->
 
                 <img
-                    src="/static/img/materia_energia.png"
+                    src="/static/img/materia-energia-vista.b25691e7c398.webp" loading="lazy" decoding="async"
                     alt="Infografía sobre Materia y Energía"
                     class="infografia-miniatura"
                 >
@@ -540,7 +540,7 @@
 
     <div class="visor-lienzo" id="visor-lienzo">
         <img id="infografia-ampliada" class="infografia-ampliada"
-             src="/static/img/materia_energia.png"
+             data-src="/static/img/materia_energia.png"
              alt="Infografía sobre Materia y Energía ampliada" draggable="false">
     </div>
 
@@ -660,6 +660,7 @@
     function restablecer() { escala = 1; x = 0; y = 0; aplicar(); }
 
     function abrirInfografia() {
+        if (!imagen.hasAttribute("src")) imagen.src = imagen.dataset.src;
         ultimoFoco = document.activeElement;
         visor.style.display = "flex";
         visor.setAttribute("aria-hidden", "false");
