@@ -19,69 +19,13 @@
         <h1>Expedientes</h1>
         <p id="aviso-institucional" role="status" aria-live="polite"></p>
 
-        <p class="intro-panel">Aquí puedes abrir expedientes, consultar el historial de reportes, dar seguimiento a las actividades y revisar los informes. La información de las personas afectadas es confidencial: úsala solo para atender cada caso.</p>
-
-        <ol class="pasos-panel" aria-label="Cómo usar esta página">
-            <li><strong>Registra</strong><span>Abre un expediente cuando recibas un caso por otro medio.</span></li>
-            <li><strong>Consulta</strong><span>Busca y filtra el historial para encontrar un caso.</span></li>
-            <li><strong>Da seguimiento</strong><span>Revisa pendientes, avisos e informes.</span></li>
-        </ol>
-
         <div class="acciones-panel">
             <a class="boton-panel boton-panel-sec" href="administracion_reportes.html">← Volver a canalización</a>
             <button id="cerrar-sesion" class="boton-secundario" type="button">Cerrar sesión</button>
         </div>
 
-        <details class="panel-institucional">
-            <summary>
-                <span class="resumen-texto">
-                    <span class="resumen-titulo">Nuevo expediente</span>
-                    <small class="resumen-desc">Registra un caso que no llegó por la plataforma, por ejemplo si te lo comunicaron en persona.</small>
-                </span>
-            </summary>
-
-            <p class="nota-panel">Registra solo la información necesaria. Los campos marcados con <b class="req" aria-hidden="true">*</b> son obligatorios.</p>
-
-            <form class="formulario-institucional" id="crear-expediente">
-                <label>
-                    <span class="campo-titulo">Nombre de la persona afectada</span>
-                    <small class="ayuda-campo">Opcional. Déjalo vacío si la persona prefiere no darlo.</small>
-                    <input name="nombre" maxlength="150">
-                </label>
-
-                <label>
-                    <span class="campo-titulo">Contacto de la persona afectada</span>
-                    <small class="ayuda-campo">Opcional. Un teléfono o correo para dar seguimiento.</small>
-                    <input name="contacto" maxlength="150">
-                </label>
-
-                <label>
-                    <span class="campo-titulo">Narración de apertura <b class="req" aria-hidden="true">*</b></span>
-                    <small class="ayuda-campo">Describe lo ocurrido con claridad y sin juicios: qué pasó, cuándo y dónde.</small>
-                    <textarea name="descripcion" maxlength="10000" required></textarea>
-                </label>
-
-                <label>
-                    <span class="campo-titulo">Tipo de violencia <b class="req" aria-hidden="true">*</b></span>
-                    <small class="ayuda-campo">Elige la categoría que mejor describa la situación.</small>
-                    <select name="tipo_violencia" required></select>
-                </label>
-
-                <label class="casilla-institucional"><input name="ocurrio_en_escuela" type="checkbox"> Ocurrió en una escuela</label>
-                <small class="ayuda-campo">Márcala si los hechos sucedieron dentro de una escuela o en sus alrededores.</small>
-
-                <button>Crear expediente</button>
-            </form>
-        </details>
-
         <section class="panel-institucional">
             <h2>Historial de reportes y expedientes</h2>
-            <p class="ayuda-panel">Aquí aparecen todos los reportes y expedientes. Usa los filtros para acotar la lista y selecciona un registro para ver su detalle.</p>
-
-            <p class="nota-panel">
-                <b>Cómo filtrar:</b> escribe un folio o combina estado, tipo de violencia y responsable. Con «Desde» y «Hasta» eliges un rango de fechas, y «Periodo según» indica si esas fechas se comparan con el registro o con el cierre del caso.
-            </p>
-
             <form class="formulario-institucional filtros-expedientes" id="filtros-expediente">
                 <label>Folio <input name="folio" type="search"></label>
                 <label>Estado <select name="estado"><option value="">Todos</option></select></label>
@@ -101,16 +45,6 @@
         <details class="panel-institucional">
             <summary>
                 <span class="resumen-texto">
-                    <span class="resumen-titulo">Actividades pendientes y vencidas</span>
-                    <small class="resumen-desc">Tareas de seguimiento que aún no se completan o que ya pasaron su fecha límite.</small>
-                </span>
-            </summary>
-            <div id="agenda-global"></div>
-        </details>
-
-        <details class="panel-institucional">
-            <summary>
-                <span class="resumen-texto">
                     <span class="resumen-titulo">Avisos de nuevos reportes</span>
                     <small class="resumen-desc">Notificaciones de los reportes que acaban de llegar y están por revisar.</small>
                 </span>
@@ -118,15 +52,6 @@
             <div id="avisos-global"></div>
         </details>
 
-        <details class="panel-institucional" open>
-            <summary>
-                <span class="resumen-texto">
-                    <span class="resumen-titulo">Informes y satisfacción</span>
-                    <small class="resumen-desc">Resumen general de los casos atendidos y de cómo valoraron la atención las personas.</small>
-                </span>
-            </summary>
-            <div id="informes-global"></div>
-        </details>
     </main>
 </body>
 </html>

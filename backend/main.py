@@ -1206,7 +1206,15 @@ def referrals():
             "JOIN instituciones i USING (id_institucion) WHERE id_reporte=%s ORDER BY r.id_respuesta DESC",
             (report_id,),
         )
-    return jsonify({"casos": cases, "instituciones": many(
+    guidance = many(
+        "SELECT t.nombre AS tipo, COALESCE(array_agg(DISTINCT i.nombre ORDER BY i.nombre) "
+        "FILTER (WHERE i.id_institucion IS NOT NULL), '{}') AS instituciones "
+        "FROM tipos_violencia t LEFT JOIN canalizacion_tipos c USING (id_tipo_violencia) "
+        "LEFT JOIN instituciones i ON i.id_institucion=c.id_institucion AND i.activa=1 "
+        "AND NULLIF(TRIM(i.correo),'') IS NOT NULL "
+        "WHERE t.activo=1 GROUP BY t.id_tipo_violencia,t.nombre ORDER BY t.nombre"
+    )
+    return jsonify({"casos": cases, "guia_instituciones": guidance, "instituciones": many(
         "SELECT id_institucion,nombre,correo,telefono,direccion FROM instituciones WHERE activa=1 ORDER BY nombre"
     )})
 
@@ -1221,15 +1229,71 @@ def send_referral_email(report_id, delivery):
     host, sender = os.getenv("CENTINELA_SMTP_HOST"), os.getenv("CENTINELA_SMTP_FROM")
     if not mail_configured():
         raise ValueError("Falta la configuración del correo")
+    case = one(
+        "SELECT c.folio,c.nivel_riesgo,c.prioridad,c.vence,c.evaluacion,r.ocurrio_en_escuela,"
+        "i.nombre AS institucion FROM canalizaciones c JOIN reportes r USING (id_reporte) "
+        "JOIN instituciones i ON i.id_institucion=%s WHERE c.id_reporte=%s",
+        (delivery["id_institucion"], report_id),
+    )
+    if not case or not case["folio"]:
+        raise ValueError("Falta la referencia de canalizacion del caso")
+    evaluation = case["evaluacion"] or {}
+    types = ", ".join(case_violence(report_id)) or "No especificado"
+    school = {True: "Sí", False: "No"}.get(case["ocurrio_en_escuela"], "No especificado")
+    deadline = case["vence"].strftime("%d/%m/%Y") if case["vence"] else "lo antes posible"
+    reference = case["folio"]
+
+    lines = [f"Estimado equipo de {case['institucion']}:", ""]
+    lines += [
+        "Les escribe Centinela Digital, plataforma de orientación y seguimiento de",
+        "situaciones de violencia. Una autoridad de nuestra red evaluó un caso que",
+        "corresponde al ámbito de su institución y una persona administradora validó",
+        "esta solicitud de orientación.", "",
+    ]
+    if evaluation.get("riesgo_inmediato") is True:
+        lines += [
+            "*** ATENCIÓN: la autoridad indicó RIESGO INMEDIATO. Si la persona está en",
+            "peligro ahora, prioricen el contacto y, de ser necesario, coordinen con los",
+            "servicios de emergencia (911). ***", "",
+        ]
+    lines += [
+        "DATOS DEL CASO",
+        f"Referencia: {reference}",
+        f"Tipo de violencia: {types}",
+        f"Nivel de riesgo valorado: {case['nivel_riesgo']}",
+        f"Prioridad: {case['prioridad']}",
+        f"Respuesta solicitada antes del: {deadline}",
+        f"Nivel de atención sugerido: {evaluation.get('nivel_atencion', 'No especificado')}",
+        f"Ocurrió en una escuela: {school}",
+        f"Riesgo inmediato: {'Sí' if evaluation.get('riesgo_inmediato') is True else 'No'}", "",
+        "Por privacidad, este mensaje no incluye el reporte, la identidad de las",
+        "personas involucradas ni evidencias.", "",
+        "QUÉ SOLICITAMOS",
+        "Respondan a este correo conservando la referencia en el asunto e indiquen:",
+        "1. Si pueden atender el caso (sí, no o parcialmente). Si no les corresponde,",
+        "   a qué institución recomiendan canalizarlo.",
+        "2. Los pasos para recibir atención: requisitos, documentos y costos, si los hay.",
+        "3. Datos de contacto para la persona: área, teléfono, correo, dirección y horario.",
+        "4. El plazo estimado de atención.",
+        "5. Un resumen para la persona usuaria (de 2 a 4 líneas, en lenguaje sencillo",
+        "   y sin datos sensibles). Se publicará en el seguimiento por folio.",
+        "6. Cualquier información adicional que necesiten para atender el caso.", "",
+        "CONFIDENCIALIDAD",
+        "Esta información es de uso exclusivo para la atención del caso. Les pedimos no",
+        "reenviarla ni incluir nombres u otros datos personales en su respuesta.", "",
+        "Agradecemos su apoyo.", "",
+        "Centinela Digital",
+        "Este mensaje se generó automáticamente. Para responder, use la opción",
+        '"Responder" y conserve la referencia en el asunto.',
+    ]
+
     message = EmailMessage()
     message["From"], message["To"] = sender, delivery["correo"]
-    message["Subject"] = f"Solicitud de orientación institucional CD-{report_id}"
-    message.set_content(
-        f"Solicitamos orientación sobre {', '.join(case_violence(report_id))} "
-        f"para la referencia institucional CD-{report_id}.\n"
-        "Responda a este correo con los pasos para recibir atención."
-    )
+    subject = f"Solicitud de orientación institucional - {reference} - {types}"
+    message["Subject"] = " ".join(subject.splitlines())
+    message.set_content("\n".join(lines))
     deliver_email(host, message)
+
 
 
 def deliver_email(host, message):
