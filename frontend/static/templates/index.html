@@ -10,6 +10,8 @@
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('con-intro');
     </script>
     <noscript><style>.intro-capa { display: none; }</style></noscript>
+    <link rel="icon" type="image/png" href="/static/img/centinela-favicon.png">
+
 
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
@@ -59,10 +61,72 @@
         .splash-acciones nav { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
         .btn-visitar-sitio:hover { background: #631363; transform: translateY(-2px); }
 
-        @media (max-width: 650px) {
-            .splash { grid-template-columns: 1fr; grid-template-rows: 1fr auto; height: 85vh; gap: 24px; }
-            .splash-contenido { justify-content: center; gap: 24px; }
-        }
+       @media (max-width: 768px) {
+    /* Permite hacer scroll en pantallas pequeñas para que nada se corte ni se aplaste */
+    body.splash-index {
+        overflow-y: auto;
+        min-height: 100vh;
+        padding: 24px 0;
+    }
+
+    /* Cambia de cuadrícula rígida a columna flexible */
+    .splash {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: auto;
+        width: 92%;
+        gap: 20px;
+    }
+
+    /* Controla el tamaño del logo para que no invada el texto */
+    .splash-marca {
+        width: 100%;
+        max-height: 240px;
+    }
+
+    .splash-marca img {
+        max-height: 240px;
+        width: auto;
+        max-width: 100%;
+    }
+
+    /* Acomoda los textos y botones debajo del logo sin encimarse */
+    .splash-contenido {
+        justify-content: flex-start;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .splash-titulo {
+        font-size: 32px;
+        margin-bottom: 10px;
+    }
+
+    .splash-texto {
+        font-size: 15px;
+    }
+
+    /* Ajusta el botón principal para que no sea tan alto en celular */
+    .btn-visitar-sitio {
+        padding: 20px 16px;
+        font-size: 20px;
+        width: 100%;
+    }
+
+    /* Asegura que los botones secundarios (Consultar folio / Mi cuenta) se vean parejos */
+    .splash-acciones nav {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .splash-acciones nav a {
+        flex: 1;
+        text-align: center;
+    }
+}
+
 
         /* ---------- Intro: tu contenido aparece al terminar el goteo ---------- */
         /* Los tiempos (--gota, --paso, --destello, --funde) los define el script */

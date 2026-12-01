@@ -6,6 +6,8 @@
     <title>Descubre más | Centinela Digital</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/static/img/centinela-favicon.png">
+
 
     <link rel="stylesheet" href="../css/estilos.css">
 </head>
@@ -202,7 +204,7 @@
 
                 <img
                     class="imagen-violencia"
-                    src="../img/violencia_fisica.gif"
+                    src="../img/violencia_fisica.webp" loading="lazy" decoding="async"
                     alt="Animación sobre violencia física"
                 >
 
@@ -289,7 +291,7 @@
 
                 <img
                     class="imagen-violencia"
-                    src="../img/violencia_sexual.gif"
+                    src="../img/violencia_sexual.webp" loading="lazy" decoding="async"
                     alt="Animación sobre violencia sexual"
                 >
 
@@ -493,7 +495,7 @@
                 <!-- MINIATURA DE LA INFOGRAFÍA -->
 
                 <img
-                    src="/static/img/materia_energia.png"
+                    src="/static/img/materia-energia-vista.b25691e7c398.webp" loading="lazy" decoding="async"
                     alt="Infografía sobre Materia y Energía"
                     class="infografia-miniatura"
                 >
@@ -538,7 +540,7 @@
 
     <div class="visor-lienzo" id="visor-lienzo">
         <img id="infografia-ampliada" class="infografia-ampliada"
-             src="/static/img/materia_energia.png"
+             data-src="/static/img/materia_energia.png"
              alt="Infografía sobre Materia y Energía ampliada" draggable="false">
     </div>
 
@@ -658,6 +660,7 @@
     function restablecer() { escala = 1; x = 0; y = 0; aplicar(); }
 
     function abrirInfografia() {
+        if (!imagen.hasAttribute("src")) imagen.src = imagen.dataset.src;
         ultimoFoco = document.activeElement;
         visor.style.display = "flex";
         visor.setAttribute("aria-hidden", "false");

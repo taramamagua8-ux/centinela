@@ -88,11 +88,13 @@
 
     if (panel || enlaces.length) {
         actualizarSolicitud();
-        window.addEventListener('pageshow', actualizarSolicitud);
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) actualizarSolicitud();
+        });
         document.addEventListener('visibilitychange', actualizarSolicitud);
         window.addEventListener('storage', event => {
             if (event.key === markerKey) actualizarSolicitud();
         });
-        window.setInterval(actualizarSolicitud, 30_000);
+        window.setInterval(actualizarSolicitud, 120_000);
     }
 })();
