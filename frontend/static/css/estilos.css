@@ -7259,3 +7259,29 @@ body.pagina-videos .ayuda-videos :focus-visible { outline-color: #fff; }
     .est-rejilla, .est-rejilla.tres { grid-template-columns: 1fr; }
     .est-marco.panoramica { aspect-ratio: 4 / 3; }
 }
+
+/* Ajuste para tarjetas anchas en cuenta.html (Cuenta institucional y Acceso con folio) */
+.pagina-cuenta .tarjeta-opcion-ancha {
+    grid-column: 1 / -1; /* Ocupa todo el ancho de la cuadrícula */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.pagina-cuenta .tarjeta-opcion-ancha .boton-cuenta {
+    width: 100%;
+    max-width: 320px; /* Mismo ancho proporcionado que el botón de "Ingresar folio" */
+}
+
+.pagina-cuenta .enlace-secundario-cuenta {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #8f3d63;
+    text-decoration: underline;
+}
+
+.pagina-cuenta .enlace-secundario-cuenta:hover {
+    color: #631363;
+}
