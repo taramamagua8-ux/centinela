@@ -51,6 +51,7 @@ catalogoInstituciones.listar().then(items => {
 function mostrarSugerencias() {
 
     const texto = normalizar(busqueda.value.trim());
+    const tipos = tiposSeleccionados(formulario);
 
     sugerencias.innerHTML = "";
 
@@ -62,8 +63,8 @@ function mostrarSugerencias() {
     const catalogNames = new Set(catalogo.map(item => normalizar(item.nombre)));
     const referencias = instituciones.filter(name => !catalogNames.has(normalizar(name)));
     const coincidencias = [
-        ...catalogo.filter(item => normalizar(item.nombre + ' ' + item.ubicacion).includes(texto)).map(item => item.nombre),
-        ...referencias.filter(name => normalizar(name).includes(texto)),
+        ...catalogo.filter(item => normalizar(item.nombre + ' ' + item.ubicacion).includes(texto) && coincideTipos(item.nombre, tipos)).map(item => item.nombre),
+        ...referencias.filter(name => normalizar(name).includes(texto) && coincideTipos(name, tipos)),
     ];
 
     coincidencias.slice(0, 8).forEach(function(institucion) {
@@ -108,3 +109,5 @@ formulario.addEventListener("keydown", function(evento) {
     sugerencias.hidden = true;
     busqueda.focus();
 });
+
+montarFiltroViolencia(document.getElementById("filtroViolencia"), { alCambiar: mostrarSugerencias });
