@@ -58,6 +58,9 @@ def cors(response):
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PATCH, DELETE, OPTIONS"
     if request.path.startswith(("/api/auth/", "/api/autoridad/", "/api/canalizacion", "/api/expedientes", "/api/reportes")):
         response.headers["Cache-Control"] = "no-store"
+    elif (request.endpoint == "static" and response.status_code in (200, 206, 304)
+          and re.fullmatch(r"/static/img/[a-z0-9-]+\.[0-9a-f]{12}\.(?:webp|mp4)", request.path)):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     return response
 
 @app.route("/api/<path:unused>", methods=["OPTIONS"])
