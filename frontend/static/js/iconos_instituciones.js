@@ -10,6 +10,14 @@ const CARPETA_IMAGENES_INSTITUCIONES = "../img/instituciones/";
 const EXTENSIONES_IMAGEN = ["png", "jpg", "jpeg", "webp"];
 const NOMBRE_PLACEHOLDER_DETALLE = "Nombre de la institución";
 
+// Imágenes con nombre de archivo propio (no siguen el patrón automático).
+const IMAGENES_ESPECIFICAS = {
+    "Hospital General de Chimalhuacán (90 Camas)": "90-camas.png",
+    "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)": "cisame.jpg",
+    "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán": "direccion-general-de-seguridad-ciudadana-y-transito-municipal-de-chimalhuacan.jpg",
+    "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán": "cecosama-chimalhuacan.jpg"
+};
+
 (function () {
     const ICONO = "data:image/svg+xml," + encodeURIComponent(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 32 32" fill="none" stroke="#c56ed3" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg>'
@@ -38,6 +46,12 @@ const NOMBRE_PLACEHOLDER_DETALLE = "Nombre de la institución";
 
     // Prueba cada extensión; si ninguna carga, llama a alFallar.
     function cargarImagen(imagen, nombre, alFallar) {
+        const archivoEspecifico = IMAGENES_ESPECIFICAS[nombre];
+        if (archivoEspecifico) {
+            imagen.onerror = () => { imagen.onerror = null; alFallar(); };
+            imagen.src = CARPETA_IMAGENES_INSTITUCIONES + archivoEspecifico;
+            return;
+        }
         let intento = 0;
         imagen.onerror = () => {
             intento += 1;

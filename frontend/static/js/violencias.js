@@ -13,7 +13,6 @@ const TIPOS_VIOLENCIA = [
 const TODOS_LOS_TIPOS = TIPOS_VIOLENCIA.map(tipo => tipo.clave);
 const PSICO_FISICA_SEXUAL = ["psicologica", "fisica", "sexual"];
 
-// Clave: nombre de la institución
 // Clave: nombre de la institución tal como aparece en el catálogo y en las referencias.
 const CLASIFICACION_INSTITUCIONES = {
     "Línea Sin Violencia - Estado de México": TODOS_LOS_TIPOS,
@@ -46,7 +45,11 @@ const CLASIFICACION_INSTITUCIONES = {
     "CODHEM - Visitaduría Adjunta de Atención a la Trata de Personas y Desaparición Forzada": ["psicologica", "economica", "fisica", "sexual"],
     "CODHEM - Visitaduría Adjunta de Atención a Personas Migrantes, Periodistas y Defensores": ["psicologica", "patrimonial", "fisica", "sexual"],
     "CODHEM - Visitaduría Adjunta de Atención a Pueblos Indígenas y Afrodescendientes": TODOS_LOS_TIPOS,
-    "CODHEM - Visitaduría Adjunta de Igualdad de Género y No Discriminación": TODOS_LOS_TIPOS
+    "CODHEM - Visitaduría Adjunta de Igualdad de Género y No Discriminación": TODOS_LOS_TIPOS,
+    "Hospital General de Chimalhuacán (90 Camas)": ["fisica", "sexual"],
+    "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)": ["psicologica"],
+    "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán": TODOS_LOS_TIPOS,
+    "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán": ["psicologica"]
 };
 
 function normalizarTexto(texto) {

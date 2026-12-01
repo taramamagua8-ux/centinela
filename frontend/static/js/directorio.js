@@ -33,7 +33,11 @@ const instituciones = [
     "CODHEM - Visitaduría Adjunta de Atención a la Trata de Personas y Desaparición Forzada",
     "CODHEM - Visitaduría Adjunta de Atención a Personas Migrantes, Periodistas y Defensores",
     "CODHEM - Visitaduría Adjunta de Atención a Pueblos Indígenas y Afrodescendientes",
-    "CODHEM - Visitaduría Adjunta de Igualdad de Género y No Discriminación"
+    "CODHEM - Visitaduría Adjunta de Igualdad de Género y No Discriminación",
+    "Hospital General de Chimalhuacán (90 Camas)",
+    "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)",
+    "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán",
+    "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán"
 ];
 
 function normalizar(texto) {

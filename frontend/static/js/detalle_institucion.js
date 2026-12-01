@@ -1,3 +1,14 @@
+const INFO_UNEME = {
+    institucion: "Instituto de Salud del Estado de México (ISEM) / Servicios de Salud IMSS-Bienestar",
+    jurisdiccion: "Jurisdicción Sanitaria Texcoco",
+    poblacion: "Población abierta sin seguridad social",
+    referencia: {
+        texto: "Consulta la red de unidades en el portal de Unidades Médicas del ISEM",
+        url: "https://salud.edomex.gob.mx/isem/at_unidades_medicas?cveunidad=MCSSA018856"
+    },
+    descripcionExtensa: "Las Unidades de Especialidades Médicas (UNEME) son un modelo público de atención ambulatoria que acerca servicios especializados sin internamiento hospitalario. En Chimalhuacán funcionan a través del ISEM, en transición al esquema IMSS-Bienestar, y atienden a habitantes sin seguridad social con equipos multidisciplinarios de médicos, psicólogos, trabajo social y otras especialidades."
+};
+
 const instituciones = {
 
     "linea-sin-violencia": {
@@ -113,10 +124,10 @@ const instituciones = {
     "procuraduria-nna": {
         nombre: "Procuraduría Municipal de Protección de Niñas, Niños y Adolescentes (Nezahualcóyotl)",
         resumen: "Protección de los derechos de niñas, niños y adolescentes.",
-        ubicacion: "Calle Aviación Civil s/n, col. Vicente Villada, C.P. 57710, Nezahualcóyotl, Estado de México (confirmar antes de acudir)",
+        ubicacion: "Calle Aviación Civil s/n, col. Vicente Villada, C.P. 57710, Nezahualcóyotl, Estado de México",
         descripcion: "Instancia municipal relacionada con la protección de los derechos de niñas, niños y adolescentes.",
         servicios: ["Protección de derechos", "Orientación", "Atención a menores"],
-        telefono: "55 9338 6161 (Procuraduría del DIF Neza; confirmar que atienda el caso)",
+        telefono: "55 9338 6161",
         horario: "Lunes a viernes, de 9:00 a 18:00 h.",
         sitio: "dif.neza.gob.mx"
     },
@@ -225,7 +236,7 @@ const instituciones = {
     ,"difem-adultos-mayores": {
         nombre: "Coordinación de Atención a Adultos Mayores del DIFEM",
         resumen: "Asistencia social, orientación y canalización para personas adultas mayores.",
-        ubicacion: "Prolongación Benito Juárez núm. 415, col. Santa Bárbara, C.P. 50050, Toluca, Estado de México (confirmar la sede antes de acudir)",
+        ubicacion: "Prolongación Benito Juárez núm. 415, col. Santa Bárbara, C.P. 50050, Toluca, Estado de México",
         descripcion: "Depende del Sistema para el Desarrollo Integral de la Familia del Estado de México (DIFEM). Brinda atención integral, trabajo social, credenciales y orientación ante abandono, negligencia o vulneración de derechos. Atiende a personas adultas mayores, familias y personas cuidadoras.",
         servicios: ["Asistencia social", "Trabajo social", "Orientación", "Canalización"],
         telefono: "722 215 4166 · 722 167 3191 · Línea sin costo: 800 003 4336",
@@ -251,9 +262,9 @@ const instituciones = {
         ubicacion: "Vía Alfredo del Mazo núm. 1028, col. Santa Cruz Atzcapotzaltongo, C.P. 50030, Toluca, Estado de México",
         descripcion: "Depende de la Secretaría del Trabajo y Previsión Social (Gobierno Federal). Orienta y defiende gratuitamente los derechos de personas trabajadoras en conflictos laborales de competencia federal.",
         servicios: ["Asesoría jurídica", "Representación legal", "Orientación laboral"],
-        telefono: "Líneas nacionales: 800 717 2942 y 800 911 7877 · Local: 722 689 4711 (confirmar ext. 20185)",
+        telefono: "Líneas nacionales: 800 717 2942 y 800 911 7877 · Local: 722 689 4711",
         correo: "orientacionprofedet@stps.gob.mx",
-        horario: "Lunes a viernes, de 9:00 a 18:00 h (confirmar el horario local).",
+        horario: "Lunes a viernes, de 9:00 a 18:00 h.",
         sitio: "gob.mx/profedet"
     }
 
@@ -286,7 +297,7 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a infancia, adolescencia y personas cuidadoras. También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Niñez y adolescencia", "Derechos humanos"],
-        telefono: "722 236 0560, ext. 2063 / 2057 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2063 / 2057 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "atencion.nna@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
@@ -298,7 +309,7 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a personas con discapacidad y personas adultas mayores. También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Discapacidad", "Adultos mayores"],
-        telefono: "722 236 0560, ext. 2052 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2052 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "atencion.adultosmayores@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
@@ -310,7 +321,7 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a víctimas y familiares, con acompañamiento en derechos humanos (no realiza búsqueda penal). También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Trata de personas", "Desaparición forzada"],
-        telefono: "722 236 0560, ext. 2066 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2066 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "atencion.trata@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
@@ -322,7 +333,7 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México · También con sede en Av. Benito Juárez 51, Centro, Huehuetoca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a personas migrantes, periodistas y personas defensoras. También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Migrantes", "Periodistas y defensores"],
-        telefono: "722 236 0560, ext. 2058 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2058 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "atencion.migrantes@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
@@ -334,7 +345,7 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a pueblos originarios, comunidades indígenas y personas afrodescendientes. También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Pueblos indígenas", "Afrodescendientes"],
-        telefono: "722 236 0560, ext. 2064 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2064 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "pueblos.originarios@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
@@ -346,10 +357,56 @@ const instituciones = {
         ubicacion: "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010, Toluca, Estado de México",
         descripcion: "Área especializada de la CODHEM, que recibe quejas por presuntas violaciones a derechos humanos cometidas por autoridades o servidores públicos estatales o municipales. No investiga delitos penales ni sustituye a la Fiscalía. Atiende a mujeres, diversidad sexogenérica y casos de discriminación. También cuenta con Visitadurías Regionales (Nezahualcóyotl, Ecatepec, Tlalnepantla, Chalco y Texcoco).",
         servicios: ["Quejas", "Igualdad de género", "No discriminación"],
-        telefono: "722 236 0560, ext. 2062 · Líneas 24/7: 800 999 4000 y 800 999 4002 (validar la extensión en el directorio de la CODHEM)",
+        telefono: "722 236 0560, ext. 2062 · Líneas 24/7: 800 999 4000 y 800 999 4002",
         correo: "igualdad.genero@codhem.org.mx",
         horario: "Líneas telefónicas 24 horas, todos los días.",
         sitio: "codhem.org.mx"
+    }
+
+    ,"hospital-chimalhuacan": {
+        nombre: "Hospital General de Chimalhuacán (90 Camas)",
+        resumen: "Hospital público de segundo nivel con urgencias las 24 horas.",
+        ubicacion: "Av. del Peñón 400 s/n, esq. Quetzalli, Barrio Canteros, C.P. 56356, Chimalhuacán, Estado de México",
+        descripcion: "Hospital público de segundo nivel del ISEM, inaugurado en 1993. Atiende a población sin seguridad social con urgencias, hospitalización, cirugía, laboratorio e imagenología. Cuenta con 90 camas de hospitalización y 22 consultorios de especialidad.",
+        servicios: ["Urgencias médico-quirúrgicas", "Hospitalización", "Cirugía", "Laboratorio clínico", "Imagenología", "Medicina interna", "Pediatría", "Ginecología y obstetricia"],
+        telefono: "55 5111 4549 · 55 5111 4872",
+        horario: "Abierto las 24 horas, todos los días.",
+        sitio: "salud.edomex.gob.mx"
+    }
+
+    ,"cisame-chimalhuacan": {
+        nombre: "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)",
+        resumen: "Atención ambulatoria en salud mental.",
+        ubicacion: "Av. Rivapalacio s/n esq. Av. México, Barrio Transportistas, C.P. 56363, Chimalhuacán, Estado de México",
+        descripcion: "Unidad ambulatoria de salud mental. Ofrece valoración, psicoterapia individual, familiar y grupal, control psiquiátrico y rehabilitación psicosocial. Atiende con mayor frecuencia cuadros de ansiedad, depresión y trastornos de conducta y aprendizaje.",
+        servicios: ["Psicología", "Psiquiatría", "Psicoterapia individual, familiar y grupal", "Trabajo social", "Orientación familiar"],
+        telefono: "55 5111 6254 · 55 2228 8742",
+        horario: "Lunes a viernes, de 8:00 a 16:00 h. Sin urgencias las 24 horas.",
+        sitio: "salud.edomex.gob.mx",
+        uneme: true
+    }
+
+    ,"cecosama-chimalhuacan": {
+        nombre: "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán",
+        resumen: "Prevención y tratamiento ambulatorio de adicciones y salud mental.",
+        ubicacion: "Av. Rivapalacio s/n esq. Av. México, Barrio Transportistas, C.P. 56363, Chimalhuacán, Estado de México",
+        descripcion: "Unidad de primer nivel para la prevención, detección temprana y tratamiento ambulatorio del consumo de sustancias y de problemas de salud mental. La atención es gratuita, confidencial y sin internamiento. Antes operaba como UNEME-CAPA.",
+        servicios: ["Psicoterapia individual y grupal", "Seguimiento médico", "Orientación familiar", "Talleres psicoeducativos"],
+        telefono: "55 1551 8338",
+        horario: "Lunes a viernes, de 8:00 a 16:00 h. Sin urgencias.",
+        sitio: "conasama.gob.mx",
+        uneme: true
+    }
+
+    ,"seguridad-chimalhuacan": {
+        nombre: "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán",
+        resumen: "Vigilancia, prevención del delito y atención de emergencias en el municipio.",
+        ubicacion: "Circuito Ejido Colectivo s/n, entre Oyamel y Talladores, col. Tlatel Xochitenco, C.P. 56366, Chimalhuacán, Estado de México",
+        descripcion: "Dependencia municipal responsable de la vigilancia, la prevención del delito y el control vial en Chimalhuacán. Opera con patrullaje por cuadrantes y videovigilancia desde el C4, y coordina acciones con la Policía Estatal, la Guardia Nacional y la Fiscalía General de Justicia del Estado de México.",
+        servicios: ["Atención de emergencias", "Patrullaje por cuadrantes", "Policía de Género", "Puntos Violeta", "Tránsito municipal"],
+        telefono: "Emergencias (C4): 55 9315 2454 · 55 9315 2455 · Atención ciudadana: 55 5852 5773",
+        horario: "Emergencias y operación policial las 24 horas. Módulos administrativos de lunes a viernes, de 9:00 a 18:00 h.",
+        sitio: "Gobierno de Chimalhuacán"
     }
 
 };
@@ -375,7 +432,10 @@ function mostrarInstitucion(institucion) {
 
         const lista = document.getElementById("serviciosInstitucion");
 
-        institucion.servicios.forEach(function(servicio) {
+        const seccionServicios = document.getElementById("serviciosInstitucion").closest("section");
+        seccionServicios.hidden = !institucion.servicios?.length;
+
+        (institucion.servicios || []).forEach(function(servicio) {
 
             const elemento = document.createElement("li");
             elemento.textContent = servicio;
@@ -383,6 +443,8 @@ function mostrarInstitucion(institucion) {
             lista.appendChild(elemento);
 
         });
+
+        mostrarSobreUneme(institucion);
 
     } else {
 
@@ -392,6 +454,18 @@ function mostrarInstitucion(institucion) {
 
     }
 }
+function mostrarSobreUneme(institucion) {
+    if (!institucion.uneme) return;
+    document.getElementById("seccionUneme").hidden = false;
+    document.getElementById("descripcionUneme").textContent = INFO_UNEME.descripcionExtensa;
+    document.getElementById("institucionUneme").textContent = INFO_UNEME.institucion;
+    document.getElementById("jurisdiccionUneme").textContent = INFO_UNEME.jurisdiccion;
+    document.getElementById("poblacionUneme").textContent = INFO_UNEME.poblacion;
+    const enlace = document.getElementById("referenciaUneme");
+    enlace.href = INFO_UNEME.referencia.url;
+    enlace.textContent = INFO_UNEME.referencia.texto;
+}
+
 if (catalogoInstituciones.esRegistro(id)) {
     catalogoInstituciones.obtener(id).then(mostrarInstitucion).catch(() => mostrarInstitucion(null));
 } else {

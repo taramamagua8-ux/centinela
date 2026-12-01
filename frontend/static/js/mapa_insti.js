@@ -23,7 +23,11 @@ const coords = {
     "procuraduria-nna": [19.38915836489335, -99.00941917869311],
     "dif-edomex": [19.452292186444552, -98.95033240295429],
     "fgjem": [19.289769792235816, -99.63839223162776],
-    "dif-nacional": [19.369721484175237, -99.15853576515256]
+    "dif-nacional": [19.369721484175237, -99.15853576515256],
+    "hospital-chimalhuacan": [19.419685240444363, -98.97497846617311],
+    "cisame-chimalhuacan": [19.439641628133078, -98.97531834011556],
+    "seguridad-chimalhuacan": [19.44517849, -98.96416258],
+    "cecosama-chimalhuacan": [19.439721868215326, -98.97514179390072]
 };
 
 const codhemDir = "Av. Nicolás San Juan núm. 113, col. Ex Rancho Cuauhtémoc, C.P. 50010";
@@ -60,7 +64,11 @@ const sedes = [
     ["dif-edomex", "Sistema Municipal DIF Chimalhuacán", "Chimalhuacán", "", coords["dif-edomex"]],
     ["ceavem", "Comisión Ejecutiva de Atención a Víctimas", "Metepec", "Paseo de los Cisnes núm. 49, col. La Asunción, C.P. 52172", coords["ceavem"]],
     ["profedet-naucalpan", "Centro Federal de Conciliación y Registro Laboral (CFCRL) - PROFEDET", "Ciudad de México", "Dr. José María Vértiz núm. 211, col. Doctores, C.P. 06720", coords["profedet-naucalpan"]],
-    ["dif-nacional", "Sistema Nacional DIF", "Ciudad de México", "", coords["dif-nacional"]]
+    ["dif-nacional", "Sistema Nacional DIF", "Ciudad de México", "", coords["dif-nacional"]],
+    ["hospital-chimalhuacan", "Hospital General de Chimalhuacán (90 Camas)", "Chimalhuacán", "Av. del Peñón 400 s/n, esq. Quetzalli, Barrio Canteros, C.P. 56356", coords["hospital-chimalhuacan"]],
+    ["cisame-chimalhuacan", "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)", "Chimalhuacán", "Av. Rivapalacio s/n esq. Av. México, Barrio Transportistas, C.P. 56363", coords["cisame-chimalhuacan"]],
+    ["seguridad-chimalhuacan", "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán", "Chimalhuacán", "Circuito Ejido Colectivo s/n, entre Oyamel y Talladores, col. Tlatel Xochitenco, C.P. 56366", coords["seguridad-chimalhuacan"]],
+    ["cecosama-chimalhuacan", "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán", "Chimalhuacán", "Av. Rivapalacio s/n esq. Av. México, Barrio Transportistas, C.P. 56363", coords["cecosama-chimalhuacan"]]
 ];
 
 const sinPuntoFijo = [
