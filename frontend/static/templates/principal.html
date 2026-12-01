@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../css/estilos.css">
-    <link rel="icon" type="image/png" href="/static/img/centinela_Completo.png">
+    <link rel="icon" type="image/png" href="/static/img/centinela-favicon.png">
 
 </head>
 
@@ -102,9 +102,9 @@
                 <div class="contenedor-imagen imagen-ayuda">
     <video src="../img/VIOLENCIA FAMILIAR CORTO.webm"
            class="imagen-fluida"
-           autoplay
-           loop
-           muted
+           poster="../img/violencia-familiar-portada.webp"
+           preload="none"
+           controls
            playsinline>
         Tu navegador no soporta la reproducción de video.
     </video>
@@ -268,7 +268,7 @@
 
             <!-- IZQUIERDA: imagen -->
             <div class="contenedor-imagen imagen-autoridades">
-<img src="../img/autoridad.webp" alt="Autoridades competentes" class="imagen-fluida">            </div>
+<img src="../img/autoridad.webp" alt="Autoridades competentes" class="imagen-fluida" loading="lazy" decoding="async">            </div>
 
             <!-- DERECHA: texto -->
             <div class="autoridades-texto">
