@@ -1292,6 +1292,9 @@ def send_referral_email(report_id, delivery):
 
     message = EmailMessage()
     message["From"], message["To"] = sender, delivery["correo"]
+    reply_to = os.getenv("CENTINELA_MAIL_REPLY_TO", "").strip()
+    if reply_to:
+        message["Reply-To"] = reply_to
     subject = f"Solicitud de orientación institucional - {reference} - {types}"
     message["Subject"] = " ".join(subject.splitlines())
     message.set_content("\n".join(lines))
@@ -1304,6 +1307,8 @@ def deliver_email(host, message):
     if api_key:
         payload = {"from": str(message["From"]), "to": [str(message["To"])],
                    "subject": str(message["Subject"]), "text": message.get_content()}
+        if message["Reply-To"]:
+            payload["reply_to"] = str(message["Reply-To"])
         outgoing = Request(
             "https://api.resend.com/emails", data=json.dumps(payload).encode("utf-8"), method="POST",
             headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json",

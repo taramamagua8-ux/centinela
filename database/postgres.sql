@@ -238,3 +238,79 @@ CREATE TABLE IF NOT EXISTS comprobantes_autoridad (
     fecha_revision TIMESTAMPTZ,
     observaciones TEXT
 );
+
+CREATE TABLE IF NOT EXISTS migraciones_catalogo (
+    nombre TEXT PRIMARY KEY
+);
+
+DO $$
+DECLARE
+    destino RECORD;
+    vigente BIGINT;
+    duplicados BIGINT[];
+BEGIN
+    INSERT INTO migraciones_catalogo VALUES ('destinos-institucionales-edomex-2026')
+    ON CONFLICT DO NOTHING;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+
+    ALTER TABLE instituciones ALTER COLUMN telefono TYPE VARCHAR(80);
+    ALTER TABLE canalizacion_tipos DROP CONSTRAINT canalizacion_tipos_pkey;
+    ALTER TABLE canalizacion_tipos ADD PRIMARY KEY (id_tipo_violencia, id_institucion);
+
+    FOR destino IN
+        SELECT * FROM (VALUES
+            ('Instituto Municipal de las Mujeres e Igualdad de Género de Ecatepec', 'lmmig.ecatepec@gmail.com',
+             'Calle Juárez Sur s/n, Colonia San Cristóbal Centro, C.P. 55000, Ecatepec de Morelos, Estado de México.',
+             '55 5770 6960', 'Ecatepec de Morelos', 'Asesoría jurídica y atención psicológica para mujeres en situación de violencia.', NULL),
+            ('Centro de Justicia para las Mujeres de Cuautitlán Izcalli', 'justiciamujeres_izcalli@hotmail.com',
+             'Andador Rotherdam número 9, Colonia Centro Urbano, C.P. 54700, Cuautitlán Izcalli, Estado de México.',
+             '55 5868 1924, extensiones 103 y 104', 'Cuautitlán Izcalli', 'Orientación y atención integral para mujeres en situación de violencia.', NULL),
+            ('Centro de Atención Integral de Toluca (CAI)', 'caitoluca1100@hotmail.com',
+             'Paseo Matlazincas número 1100, Colonia La Teresona, C.P. 50040, Toluca, Estado de México.',
+             '722 283 2007 / 722 283 1999', 'Toluca', 'Orientación y atención a personas en situación de violencia.', NULL),
+            ('Sistema para el Desarrollo Integral de la Familia del Estado de México (DIFEM)', 'difem@edomex.gob.mx',
+             'Paseo Colón esquina con Paseo Tollocan s/n, Colonia Isidro Fabela, Toluca, Estado de México.',
+             '722 217 3900', 'Toluca', 'Asistencia social y protección de niñas, niños, adolescentes y familias.', NULL),
+            ('Comisión Ejecutiva de Atención a Víctimas del Estado de México (CEAVEM)', 'comisionada.ceav@edomex.gob.mx',
+             'Paseo de los Cisnes número 49, Colonia La Asunción, C.P. 52172, Metepec, Estado de México.',
+             '722 275 8664', 'Metepec', 'Orientación jurídica, atención psicosocial y trabajo social para víctimas de delitos.', NULL),
+            ('Centro de Prevención del Delito del Estado de México', 'cpd@edomex.gob.mx',
+             'Avenida Independencia Oriente número 1203, Colonia Reforma Ferrocarriles Nacionales, C.P. 50090, Toluca, Estado de México.',
+             '722 213 14 60', 'Toluca', 'Prevención de delitos y actividades de orientación y prevención de la violencia.', NULL),
+            ('Dirección de la Mujer de Chimalhuacán', 'direccionmujerchim@gmail.com',
+             'Calle Aldama esquina con 16 de Septiembre s/n, Cabecera Municipal, C.P. 56330, Chimalhuacán, Estado de México.',
+             '55 9208 6202, extensión 213', 'Chimalhuacán', NULL, 'Violencia psicológica o emocional')
+        ) AS datos(nombre, correo, direccion, telefono, municipio, descripcion, tipo)
+    LOOP
+        SELECT array_agg(id_institucion ORDER BY
+            (lower(trim(coalesce(correo, ''))) = destino.correo) DESC,
+            (activa IS NOT DISTINCT FROM 1) DESC, id_institucion)
+        INTO duplicados FROM instituciones
+        WHERE lower(trim(coalesce(correo, ''))) = destino.correo
+           OR lower(trim(nombre)) = lower(destino.nombre);
+
+        vigente := duplicados[1];
+        IF vigente IS NULL THEN
+            INSERT INTO instituciones (nombre,correo,direccion,telefono,municipio,descripcion)
+            VALUES (destino.nombre,destino.correo,destino.direccion,destino.telefono,destino.municipio,destino.descripcion)
+            RETURNING id_institucion INTO vigente;
+        ELSE
+            UPDATE instituciones SET nombre=destino.nombre,correo=destino.correo,direccion=destino.direccion,
+                telefono=destino.telefono,municipio=destino.municipio,
+                descripcion=COALESCE(destino.descripcion,descripcion),activa=1
+            WHERE id_institucion=vigente;
+            -- Preserve references from historical sends and responses.
+            INSERT INTO canalizacion_tipos
+                SELECT id_tipo_violencia,vigente FROM canalizacion_tipos WHERE id_institucion=ANY(duplicados)
+                ON CONFLICT DO NOTHING;
+            DELETE FROM canalizacion_tipos WHERE id_institucion=ANY(duplicados) AND id_institucion<>vigente;
+            UPDATE instituciones SET activa=0 WHERE id_institucion=ANY(duplicados) AND id_institucion<>vigente;
+        END IF;
+
+        INSERT INTO canalizacion_tipos
+            SELECT id_tipo_violencia,vigente FROM tipos_violencia WHERE nombre=destino.tipo
+            ON CONFLICT DO NOTHING;
+    END LOOP;
+END $$;
