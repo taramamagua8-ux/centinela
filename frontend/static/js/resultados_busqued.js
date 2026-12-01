@@ -309,6 +309,42 @@ const instituciones = [
         servicios: ["Quejas", "Igualdad de género", "No discriminación"],
         palabras: "codhem derechos humanos quejas visitaduria autoridades servidores publicos toluca mujeres genero igualdad discriminacion diversidad sexogenerica lgbt violencia"
     }
+    ,{
+        id: "hospital-chimalhuacan",
+        etiquetas: ["urgencias", "hospitalización", "atención médica", "sin seguridad social"],
+        nombre: "Hospital General de Chimalhuacán (90 Camas)",
+        descripcion: "Hospital público de segundo nivel con urgencias las 24 horas.",
+        ubicacion: "Chimalhuacán, Estado de México",
+        servicios: ["Urgencias", "Hospitalización", "Cirugía"],
+        palabras: "hospital urgencias salud medico medica emergencia lesiones golpes chimalhuacan isem 90 camas"
+    }
+    ,{
+        id: "cisame-chimalhuacan",
+        etiquetas: ["salud mental", "ansiedad", "depresión", "psiquiatría"],
+        nombre: "UNEME CISAME Chimalhuacán (Centro Integral de Salud Mental)",
+        descripcion: "Atención ambulatoria en salud mental.",
+        ubicacion: "Chimalhuacán, Estado de México",
+        servicios: ["Psicología", "Psiquiatría", "Psicoterapia"],
+        palabras: "uneme salud mental psicologia psiquiatria ansiedad depresion emocional chimalhuacan isem"
+    }
+    ,{
+        id: "cecosama-chimalhuacan",
+        etiquetas: ["adicciones", "salud mental", "prevención"],
+        nombre: "Centro Comunitario de Salud Mental y Adicciones (UNEME-CECOSAMA) Chimalhuacán",
+        descripcion: "Prevención y tratamiento ambulatorio de adicciones y salud mental.",
+        ubicacion: "Chimalhuacán, Estado de México",
+        servicios: ["Adicciones", "Psicoterapia", "Seguimiento médico"],
+        palabras: "uneme cecosama capa adicciones drogas alcohol tabaco salud mental psicologia chimalhuacan"
+    }
+    ,{
+        id: "seguridad-chimalhuacan",
+        etiquetas: ["emergencias", "denuncia", "policía de proximidad", "violencia de género"],
+        nombre: "Dirección General de Seguridad Ciudadana y Tránsito Municipal de Chimalhuacán",
+        descripcion: "Vigilancia, prevención del delito y atención de emergencias en el municipio.",
+        ubicacion: "Chimalhuacán, Estado de México",
+        servicios: ["Emergencias", "Patrullaje", "Policía de Género"],
+        palabras: "policia seguridad emergencia patrullaje cuadrantes puntos violeta chimalerta c4 genero denuncia chimalhuacan"
+    }
 ];
 
 function normalizar(texto) {
