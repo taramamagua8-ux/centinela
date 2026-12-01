@@ -221,7 +221,7 @@ function mostrarReporte(reporte, headers) {
 }
 
 async function actualizarSeguimiento() {
-    if (consultando || (document.hidden && ultimaConsulta)) return;
+    if (consultando || document.hidden) return;
     consultando = true;
     try {
         await consultar();
@@ -234,7 +234,9 @@ async function actualizarSeguimiento() {
 
 actualizarSeguimiento();
 if (folio) {
-    window.addEventListener('pageshow', actualizarSeguimiento);
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) actualizarSeguimiento();
+    });
     document.addEventListener('visibilitychange', actualizarSeguimiento);
-    window.setInterval(actualizarSeguimiento, 30_000);
+    window.setInterval(actualizarSeguimiento, 120_000);
 }
