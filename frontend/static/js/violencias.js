@@ -1,4 +1,6 @@
 
+// Tipos de violencia del violentómetro y su clasificación por institución.
+// Se carga antes de directorio.js, resultados_busqued.js y violentometro.js.
 
 const TIPOS_VIOLENCIA = [
     { clave: "psicologica", es: "Psicológica", en: "Psychological", enLargo: "Psychological violence", largo: "Violencia psicológica" },
@@ -12,6 +14,7 @@ const TODOS_LOS_TIPOS = TIPOS_VIOLENCIA.map(tipo => tipo.clave);
 const PSICO_FISICA_SEXUAL = ["psicologica", "fisica", "sexual"];
 
 // Clave: nombre de la institución
+// Clave: nombre de la institución tal como aparece en el catálogo y en las referencias.
 const CLASIFICACION_INSTITUCIONES = {
     "Línea Sin Violencia - Estado de México": TODOS_LOS_TIPOS,
     "UNIDAS Chimalhuacán (UEPAVIG)": TODOS_LOS_TIPOS,

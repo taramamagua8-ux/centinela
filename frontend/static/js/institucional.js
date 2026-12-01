@@ -472,6 +472,12 @@ if (page === 'administracion_reportes' && sessionStorage.getItem(sessionKey)) {
     async function loadCases(openId) {
         referrals = await api('/canalizacion');
         renderReferrals(openId);
+        const guide = byId('guia-instituciones');
+        guide.replaceChildren();
+        for (const {tipo, instituciones} of referrals.guia_instituciones) {
+            guide.append(node('dt', tipo),
+                node('dd', instituciones.join(' · ') || 'Sin institución activa con correo en el catálogo.'));
+        }
         const area = byId('instituciones-canalizacion');
         area.replaceChildren();
         for (const item of referrals.instituciones) appendField(area, item.nombre,

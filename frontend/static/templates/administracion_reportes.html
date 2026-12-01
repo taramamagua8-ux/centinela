@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Canalización | Centinela Digital</title>
+    <link rel="icon" type="image/png" href="/static/img/centinela-favicon.png">
+
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="../css/institucional.css">
@@ -17,12 +19,17 @@
         <p id="aviso-institucional" role="status" aria-live="polite"></p>
 
         <div class="acciones-panel">
-            <a class="boton-panel" href="expedientes.html">Gestionar expedientes, actividades e informes</a>
+            <a class="boton-panel" href="expedientes.html">Consultar historial de reportes</a>
             <button id="cerrar-sesion" class="boton-secundario" type="button">Cerrar sesión</button>
         </div>
 
         <details class="panel-institucional">
             <summary>Administradores</summary>
+            <details>
+                <summary>Guía de instituciones por tipo de violencia</summary>
+                <p>Busca el tipo de violencia y selecciona en el caso una institución que pueda atenderlo. Si dejas la selección vacía, el sistema usa los destinos del catálogo asociados al reporte.</p>
+                <dl id="guia-instituciones"></dl>
+            </details>
             <form id="nuevo-admin" class="formulario-institucional">
                 <label>Nombre completo <input name="nombre" maxlength="150" autocomplete="name" required></label>
                 <label>Correo electrónico <input type="email" name="correo" maxlength="150" autocomplete="username" required></label>
