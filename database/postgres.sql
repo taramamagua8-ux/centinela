@@ -228,6 +228,7 @@ CREATE TABLE IF NOT EXISTS comprobantes_cierre (
     fecha TIMESTAMPTZ NOT NULL
 );
 CREATE INDEX IF NOT EXISTS comprobantes_cierre_reporte_idx ON comprobantes_cierre (id_reporte, fecha DESC);
+ALTER TABLE comprobantes_cierre ADD COLUMN IF NOT EXISTS lecciones TEXT;
 
 CREATE TABLE IF NOT EXISTS comprobantes_autoridad (
     id_autoridad BIGINT PRIMARY KEY REFERENCES autoridades ON DELETE CASCADE,

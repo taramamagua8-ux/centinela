@@ -42,6 +42,19 @@
 
         <section class="panel-institucional" id="detalle-expediente" hidden></section>
 
+        <section class="panel-institucional panel-retroalimentacion" aria-labelledby="titulo-mejora">
+            <header class="encabezado-retroalimentacion">
+                <div>
+                    <h2 id="titulo-mejora">Cierre y retroalimentación</h2>
+                    <p>Resultados de los expedientes filtrados</p>
+                </div>
+                <button id="exportar-cierres" class="boton-panel" type="button" disabled>Descargar CSV</button>
+            </header>
+            <dl id="indicadores-cierre" class="indicadores-retroalimentacion"></dl>
+            <h3 id="titulo-respuestas">Respuestas por folio</h3>
+            <div id="registro-cierres" class="lista-institucional" aria-labelledby="titulo-respuestas"></div>
+        </section>
+
         <details class="panel-institucional">
             <summary>
                 <span class="resumen-texto">

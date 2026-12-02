@@ -444,9 +444,11 @@ if (page === 'administracion_reportes' && sessionStorage.getItem(sessionKey)) {
             });
         }
         if (item.id_estado === 7) {
-            operationForm(card, 'Marcar como atendido', form => {
+            operationForm(card, 'Registrar cierre del caso', form => {
                 textField(form, 'motivo', 'Motivo del cierre');
                 textField(form, 'resultado', 'Resultado de la atención');
+                const lessons = textField(form, 'lecciones', 'Lecciones aprendidas para uso interno', 'textarea', false);
+                lessons.maxLength = 4000;
             }, async form => {
                 if (!confirm('¿Confirmas que concluyó la atención del caso?')) return;
                 await api(path + '/atendido', 'POST', {...form, confirmar: true});

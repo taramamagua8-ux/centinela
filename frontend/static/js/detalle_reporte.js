@@ -150,6 +150,11 @@ function mostrarReporte(reporte, headers) {
             list.append(row);
         }
     }
+    document.getElementById('cierre-seguimiento').hidden = !reporte.respuesta_institucion && !reporte.cierre;
+    const estadoCierre = document.getElementById('estado-cierre');
+    estadoCierre.textContent = reporte.cierre
+        ? 'Caso concluido el ' + new Date(reporte.cierre).toLocaleDateString('es-MX') + '.'
+        : 'El cierre está pendiente. La encuesta se habilitará cuando concluya la atención.';
     const closure = document.getElementById('comprobante-cierre');
     closure.hidden = !reporte.comprobante;
     closure.onclick = null;
@@ -174,7 +179,7 @@ function mostrarReporte(reporte, headers) {
     if (reporte.puede_ampliar) {
         supplemental.onsubmit = async event => {
             event.preventDefault();
-            const status = document.getElementById('aviso-evaluacion');
+            const status = document.getElementById('aviso-ampliacion');
             try {
                 const detail = new FormData(supplemental).get('detalle');
                 event.submitter.disabled = true;
@@ -192,12 +197,14 @@ function mostrarReporte(reporte, headers) {
         };
     }
     const feedback = document.getElementById('evaluar-servicio');
+    const feedbackStatus = document.getElementById('aviso-evaluacion');
     feedback.hidden = !reporte.puede_evaluar;
+    feedbackStatus.textContent = reporte.evaluacion_registrada ? 'Gracias. Tu evaluación quedó registrada.' : '';
     feedback.onsubmit = null;
     if (reporte.puede_evaluar) {
         feedback.onsubmit = async event => {
             event.preventDefault();
-            const status = document.getElementById('aviso-evaluacion');
+            const status = feedbackStatus;
             const button = event.submitter;
             button.disabled = true;
             try {
@@ -207,6 +214,7 @@ function mostrarReporte(reporte, headers) {
                 });
                 if (!response.ok) throw new Error((await response.json()).error);
                 status.textContent = 'Gracias. Tu evaluación quedó registrada.';
+                feedback.reset();
                 feedback.hidden = true;
                 await actualizarSeguimiento();
             } catch (error) {
