@@ -394,7 +394,7 @@ const instituciones = {
         servicios: ["Psicoterapia individual y grupal", "Seguimiento médico", "Orientación familiar", "Talleres psicoeducativos"],
         telefono: "55 1551 8338",
         horario: "Lunes a viernes, de 8:00 a 16:00 h. Sin urgencias.",
-        sitio: "conasama.gob.mx",
+        sitio: "https://www.gob.mx/conasama",
         uneme: true
     }
 
