@@ -187,6 +187,8 @@ class IntegrationTests(unittest.TestCase):
             "resumen_publico": "Respuesta pública"}, admin, 201)
         published = post("/reportes/consulta", folio)["reporte"]
         self.assertEqual(published["respuesta_institucion"], "Respuesta pública")
+        self.assertIsNone(published["cierre"])
+        self.assertFalse(published.get("puede_evaluar"))
         orientation_details = published["orientacion_institucional"]
         self.assertEqual(orientation_details["valoracion"], payload["valoracion"])
         self.assertEqual(orientation_details["propuesta"], payload["propuesta"])
@@ -228,13 +230,16 @@ class IntegrationTests(unittest.TestCase):
         cancelled = next(task for task in get(case, admin)["actividades"] if task["descripcion"] == "Cancelar prueba")
         post(case + "/actividad", {"accion": "eliminar", "id_actividad": cancelled["id_actividad"]}, admin)
         self.assertFalse(any(task["id_actividad"] == cancelled["id_actividad"] for task in get(case, admin)["actividades"]))
-        close = {"confirmar": True, "motivo": "Concluido", "resultado": "Atención completada"}
+        close = {"confirmar": True, "motivo": "Concluido", "resultado": "Atención completada",
+                 "lecciones": "Coordinar horarios con la institución"}
         post(intake + "/atendido", close, admin, 409)
         post(case + "/actividad", {"accion": "completar", "id_actividad": activity["id_actividad"], "resultado": "Listo"}, orientation)
         post(intake + "/atendido", close, admin)
         track = post("/reportes/consulta", folio)["reporte"]
         self.assertEqual(track["estado"], "Atendido")
         self.assertTrue(track["puede_evaluar"])
+        self.assertTrue(track["cierre"])
+        self.assertNotIn(close["lecciones"], str(track))
         receipt = get("/comprobantes/" + track["comprobante"]["codigo"], {})
         self.assertEqual(receipt["comprobante"]["terminacion"], school["folio"][-6:])
         self.assertNotIn(school["folio"], str(receipt))
@@ -242,12 +247,14 @@ class IntegrationTests(unittest.TestCase):
         post("/reportes/consulta/evaluacion", {**folio, "calificacion": 5, "categoria": "Atención",
              "comentario": "Buena atención", "sugerencia": "Más horarios"}, status=201)
         post("/reportes/consulta/evaluacion", {**folio, "calificacion": 1, "categoria": "Otro"}, status=409)
+        self.assertTrue(post("/reportes/consulta", folio)["reporte"]["evaluacion_registrada"])
         post(case + "/acciones", {"clase": "nota", "detalle": "No debe guardarse"}, admin, 409)
         self.assertEqual(get("/expedientes", admin)["evaluaciones"][0]["calificacion"], 5)
         post(case + "/estado", {"id_estado": 9, "motivo": "Revisión posterior"}, admin)
         self.assertEqual(post("/reportes/consulta", folio)["reporte"]["estado"], "Abierto en seguimiento")
         history = get("/expedientes", admin)["cierres"]
-        self.assertTrue(any(row["folio"] == school["folio"] and row["calificacion"] == 5 for row in history))
+        self.assertTrue(any(row["folio"] == school["folio"] and row["calificacion"] == 5
+                            and row["lecciones"] == close["lecciones"] for row in history))
 
     def test_audit_regressions(self):
         c = self.client

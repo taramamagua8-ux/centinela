@@ -61,41 +61,58 @@
                 <div id="respuesta-institucion"></div>
                 <a class="enlace-directorio-reporte" id="directorio-reporte" href="directorio.html">Consultar el directorio de instituciones <span aria-hidden="true">→</span></a>
             </section>
-        </div>
-
-        <footer class="pie-detalle-reporte">
-            <section id="historial-folio" hidden>
-                <h2>Historial de estados</h2>
-                <ol></ol>
+            <section class="panel-detalle-reporte cierre-seguimiento" id="cierre-seguimiento" aria-labelledby="titulo-cierre" hidden>
+                <h2 id="titulo-cierre">Cierre y retroalimentación</h2>
+                <p id="estado-cierre"></p>
+                <button type="button" id="comprobante-cierre" class="btn-volver" hidden>Descargar comprobante de cierre</button>
+                <form id="evaluar-servicio" class="formulario-institucional" aria-labelledby="titulo-encuesta" hidden>
+                    <h3 id="titulo-encuesta">Encuesta de satisfacción</h3>
+                    <fieldset class="calificacion-pulgares">
+                        <legend>¿Cómo fue la atención?</legend>
+                        <div class="opciones-pulgares">
+                            <label class="opcion-pulgar pulgar-buena">
+                                <input type="radio" name="calificacion" value="5" required>
+                                <span class="icono-pulgar" aria-hidden="true">&#x1F44D;&#xFE0E;</span>
+                                <span>Buena</span>
+                            </label>
+                            <label class="opcion-pulgar pulgar-regular">
+                                <input type="radio" name="calificacion" value="3" required>
+                                <span class="icono-pulgar" aria-hidden="true">&#x1F44D;&#xFE0E;</span>
+                                <span>Regular</span>
+                            </label>
+                            <label class="opcion-pulgar pulgar-mala">
+                                <input type="radio" name="calificacion" value="1" required>
+                                <span class="icono-pulgar" aria-hidden="true">&#x1F44E;&#xFE0E;</span>
+                                <span>Mala</span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <label>Tema
+                        <select name="categoria" required>
+                            <option value="">Selecciona un tema</option>
+                            <option>Atención</option><option>Tiempo de respuesta</option><option>Comunicación</option>
+                            <option>Accesibilidad</option><option>Otro</option>
+                        </select>
+                    </label>
+                    <label>Comentario o inconformidad <textarea name="comentario" maxlength="4000"></textarea></label>
+                    <label>Propuesta de mejora <textarea name="sugerencia" maxlength="4000"></textarea></label>
+                    <button class="btn-volver">Enviar evaluación</button>
+                </form>
+                <p id="aviso-evaluacion" role="status"></p>
             </section>
-            <button type="button" id="comprobante-cierre" class="btn-volver" hidden>Descargar comprobante de cierre</button>
-            <form id="ampliar-reporte" class="formulario-institucional" hidden>
+
+            <form id="ampliar-reporte" class="panel-detalle-reporte formulario-institucional" hidden>
                 <h2>Agregar la información solicitada</h2>
                 <label>Información adicional <textarea name="detalle" maxlength="8000" required></textarea></label>
                 <button class="btn-volver">Enviar información adicional</button>
+                <p id="aviso-ampliacion" role="status"></p>
             </form>
-            <form id="evaluar-servicio" class="formulario-institucional" hidden>
-                <h2>Evalúa la atención recibida</h2>
-                <label>Calificación
-                    <select name="calificacion" required>
-                        <option value="">Selecciona una calificación</option>
-                        <option value="1">1 · Muy insatisfecho</option><option value="2">2 · Insatisfecho</option>
-                        <option value="3">3 · Neutral</option><option value="4">4 · Satisfecho</option>
-                        <option value="5">5 · Muy satisfecho</option>
-                    </select>
-                </label>
-                <label>Tema
-                    <select name="categoria" required>
-                        <option value="">Selecciona un tema</option>
-                        <option>Atención</option><option>Tiempo de respuesta</option><option>Comunicación</option>
-                        <option>Accesibilidad</option><option>Otro</option>
-                    </select>
-                </label>
-                <label>Comentario o inconformidad <textarea name="comentario" maxlength="4000"></textarea></label>
-                <label>Propuesta de mejora <textarea name="sugerencia" maxlength="4000"></textarea></label>
-                <button class="btn-volver">Enviar evaluación</button>
-            </form>
-            <p id="aviso-evaluacion" role="status"></p>
+            <section class="panel-detalle-reporte" id="historial-folio" hidden>
+                <h2>Historial de estados</h2>
+                <ol></ol>
+            </section>
+        </div>
+        <footer class="pie-detalle-reporte">
             <a class="btn-volver" href="formulario.html">Consultar otro folio <span aria-hidden="true">→</span></a>
         </footer>
     </main>

@@ -576,6 +576,8 @@ def consult_report():
     response["requiere_sesion"] = not owner and item["id_usuario"] is not None
     response["seguimiento_interno"] = not owner and item["id_usuario"] is None
     response["respuesta_institucion"] = report["respuesta_institucion"] if owner else None
+    if owner and (response["respuesta_institucion"] or item["cierre"]):
+        response["cierre"] = item["cierre"]
     if owner:
         response["ocurrio_en_escuela"] = report["ocurrio_en_escuela"]
     response["historial"] = many(
@@ -589,9 +591,10 @@ def consult_report():
         if receipt:
             response["comprobante"] = {"folio": item["folio"], "estado": report["estado"],
                                        "fecha": item["cierre"], "codigo": receipt["codigo"]}
-        response["puede_evaluar"] = not one(
+        response["evaluacion_registrada"] = bool(one(
             "SELECT 1 FROM evaluaciones_servicio WHERE id_reporte=%s", (item["id_reporte"],),
-        )
+        ))
+        response["puede_evaluar"] = not response["evaluacion_registrada"]
     if owner:
         response["puede_ampliar"] = bool(pending_supplement(item))
     if owner and item["rol_reportante"]:
@@ -1560,7 +1563,8 @@ def list_case_files():
             "FROM evaluaciones_servicio s JOIN reportes r USING (id_reporte) ORDER BY s.fecha DESC"
         ),
         "cierres": many(
-            "SELECT r.folio,c.fecha,e.nombre AS estado,s.calificacion FROM comprobantes_cierre c "
+            "SELECT r.folio,c.fecha,e.nombre AS estado,c.lecciones,s.calificacion,s.categoria "
+            "FROM comprobantes_cierre c "
             "JOIN reportes r USING (id_reporte) JOIN estados_reporte e ON e.id_estado=c.id_estado "
             "LEFT JOIN evaluaciones_servicio s ON s.id_reporte=r.id_reporte AND s.fecha>=c.fecha "
             "AND NOT EXISTS (SELECT 1 FROM comprobantes_cierre siguiente WHERE siguiente.id_reporte=c.id_reporte "
@@ -1809,15 +1813,16 @@ def close_case(report_id, target):
     item = data()
     reason = input_text(item, "motivo", 2000)
     result = input_text(item, "resultado", 8000)
+    lessons = input_text(item, "lecciones", 4000)
     if item.get("confirmar") is not True or not reason or not result:
         return fail("Confirma el cierre y registra el motivo y el resultado.")
     if one("SELECT 1 FROM actividades_caso WHERE id_reporte=%s AND estado='pendiente'", (report_id,)):
         return fail("Completa o cancela las actividades pendientes antes de cerrar.", 409)
     run("UPDATE reportes SET cierre=CURRENT_TIMESTAMP,motivo_cierre=%s,resultado_cierre=%s,"
         "estado_previo_cierre=id_estado WHERE id_reporte=%s", (reason, result, report_id))
-    run("INSERT INTO comprobantes_cierre (codigo,id_reporte,id_estado,fecha) "
-        "SELECT %s,id_reporte,%s,cierre FROM reportes WHERE id_reporte=%s",
-        (secrets.token_hex(24), target, report_id))
+    run("INSERT INTO comprobantes_cierre (codigo,id_reporte,id_estado,fecha,lecciones) "
+        "SELECT %s,id_reporte,%s,cierre,%s FROM reportes WHERE id_reporte=%s",
+        (secrets.token_hex(24), target, lessons or None, report_id))
     record_event(report_id, "cierre", reason + " · " + result)
     move_report(report_id, target, notice_message=(
         "El caso concluyó. Consulta el comprobante y evalúa la atención desde el seguimiento."
@@ -1837,6 +1842,8 @@ def operational_state(report_id):
         return fail("Selecciona un estado válido.")
     current = case["id_estado"]
     if target == CLOSED and current in (REPLY, REVIEW, 9):
+        if not case["respuesta_institucion"]:
+            return fail("Registra una respuesta institucional antes de cerrar el seguimiento.", 409)
         return close_case(report_id, CLOSED)
     reason = input_text(data(), "motivo", 2000)
     if not reason:
