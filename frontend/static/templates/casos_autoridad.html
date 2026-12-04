@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="../css/institucional.css">
     <link rel="icon" type="image/png" href="/static/img/centinela-favicon.png">
 
-    <script src="../js/institucional.js" defer></script>
+    <script src="../js/institucional.js" defer></script> 
 </head>
 <body class="pagina-institucional pagina-panel" data-pagina="casos_autoridad">
     <script src="../js/navbar.js"></script>
@@ -37,8 +37,22 @@
                 <h2>Casos que puedes revisar</h2>
                 <p class="ayuda-panel">Estos son los reportes asignados a ti. Selecciona uno para ver sus datos y evaluarlo.</p>
 
-                <label class="filtro-casos"><input type="checkbox" id="solo-pendientes"> Solo pendientes de evaluación</label>
+                <label class="filtro-casos">
+                    <input type="checkbox" id="solo-pendientes">
+                    Solo pendientes de evaluación
+                </label>
                 <small class="ayuda-campo">Actívalo para ocultar los casos que ya tienen una evaluación guardada.</small>
+
+                <!-- Buscador de reportes por folio -->
+                <div class="busqueda-folio">
+                    <label for="buscar-folio">Buscar reporte por folio:</label>
+                    <input
+                        type="search"
+                        id="buscar-folio"
+                        placeholder="Escribe el folio del reporte..."
+                        autocomplete="off"
+                    >
+                </div>
 
                 <div id="avisos-autoridad"></div>
                 <div id="lista-casos" class="lista-institucional"></div>
@@ -77,13 +91,16 @@
                     <label>
                         <span class="campo-titulo">Prioridad <b class="req" aria-hidden="true">*</b></span>
                         <small class="ayuda-campo">Define qué tan pronto debe atenderse el caso.</small>
-                        <select name="prioridad" required><option>Normal</option><option>Alta</option><option>Urgente</option></select>
+                        <select name="prioridad" required>
+                            <option>Normal</option><option>Alta</option><option>Urgente</option>
+                        </select>
                     </label>
 
                     <label>
                         <span class="campo-titulo">Nivel de atención <b class="req" aria-hidden="true">*</b></span>
                         <small class="ayuda-campo">Elige quién debe atender el caso: la escuela, personal especializado o una institución externa.</small>
-                        <select name="nivel_atencion" required><option value="">Selecciona el nivel</option>
+                        <select name="nivel_atencion" required>
+                            <option value="">Selecciona el nivel</option>
                             <option>Escolar</option><option>Especializada</option><option>Institucional</option>
                         </select>
                     </label>
@@ -100,13 +117,17 @@
                         <textarea name="observaciones_evaluacion" maxlength="8000"></textarea>
                     </label>
 
-                    <label class="casilla-institucional"><input type="checkbox" name="riesgo_inmediato"> Hay riesgo inmediato</label>
+                    <label class="casilla-institucional">
+                        <input type="checkbox" name="riesgo_inmediato">
+                        Hay riesgo inmediato
+                    </label>
                     <small class="ayuda-campo">Márcala si la persona podría estar en peligro en este momento. En ese caso, contacta también a los servicios de emergencia (911).</small>
 
                     <label>
                         <span class="campo-titulo">¿La información es suficiente? <b class="req" aria-hidden="true">*</b></span>
                         <small class="ayuda-campo">Si respondes «No», podrás indicar qué datos faltan para poder evaluar el caso.</small>
-                        <select name="informacion_suficiente" required><option value="">Selecciona una respuesta</option>
+                        <select name="informacion_suficiente" required>
+                            <option value="">Selecciona una respuesta</option>
                             <option value="true">Sí</option><option value="false">No</option>
                         </select>
                     </label>

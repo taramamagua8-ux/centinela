@@ -281,23 +281,58 @@ if (page === 'casos_autoridad' && sessionStorage.getItem(sessionKey)) {
     const form = byId('evaluacion');
     let selected;
     const pending = byId('solo-pendientes');
+    const searchFolio = byId('buscar-folio');
+    let availableCases = [];
+
     const enough = form.elements.informacion_suficiente;
+
     function showRequest() {
         byId('solicitud-datos').hidden = enough.value !== 'false';
         form.elements.solicitud_datos.required = enough.value === 'false';
     }
+
     enough.addEventListener('change', showRequest);
-    handle(pending, 'change', listCases);
+
+    handle(pending, 'change', renderCases);
+    searchFolio.addEventListener('input', renderCases);
+
     api('/autoridad/avisos').then(({avisos}) => {
         for (const item of avisos) appendField(byId('avisos-autoridad'), item.folio, item.mensaje);
     }).catch(error => { notice.textContent = error.message; });
+
+    function renderCases() {
+        const query = searchFolio.value.trim().toUpperCase();
+
+        const filteredCases = availableCases.filter(item => {
+            const matchesPending = !pending.checked ||
+                ['Recibido', 'En revisión', 'Devuelto con observaciones'].includes(item.estado);
+
+            const matchesFolio = String(item.folio || '')
+                .toUpperCase()
+                .includes(query);
+
+            return matchesPending && matchesFolio;
+        });
+
+        replaceList(
+            byId('lista-casos'),
+            filteredCases,
+            item => {
+                const label = item.folio + ' · ' + (item.estado || 'Recibido');
+                return action(label, () => openCase(item.id_reporte));
+            },
+            query
+                ? 'No se encontraron reportes con ese folio.'
+                : 'No hay casos disponibles para tu perfil.'
+        );
+    }
+
     async function listCases() {
         const {casos} = await api('/autoridad/casos');
-        replaceList(byId('lista-casos'), casos.filter(item => !pending.checked || ['Recibido', 'En revisión', 'Devuelto con observaciones'].includes(item.estado)), item => {
-            const label = item.folio + ' · ' + (item.estado || 'Recibido');
-            return action(label, () => openCase(item.id_reporte));
-        }, 'No hay casos disponibles para tu perfil.');
+        availableCases = casos;
+        renderCases();
     }
+
     async function openCase(id, showHistory = false) {
         const {caso} = await api('/autoridad/casos/' + id + '/abrir', 'POST');
         selected = id;
@@ -366,7 +401,6 @@ if (page === 'casos_autoridad' && sessionStorage.getItem(sessionKey)) {
             const value = caso.evaluacion?.[input.name] ?? caso.evaluacion?.evaluacion?.[input.name];
             if (input.type === 'checkbox') input.checked = Boolean(value);
             else if (input.name) input.value = value ?? (input.name === 'prioridad' ? 'Normal' : '');
-
         }
         showRequest();
         form.hidden = !caso.puede_enviar;
@@ -374,6 +408,7 @@ if (page === 'casos_autoridad' && sessionStorage.getItem(sessionKey)) {
         byId('folio-caso').focus();
         await listCases();
     }
+
     handle(form, 'submit', async () => {
         const item = values(form);
         item.riesgo_inmediato = form.elements.riesgo_inmediato.checked;
@@ -382,6 +417,7 @@ if (page === 'casos_autoridad' && sessionStorage.getItem(sessionKey)) {
         await openCase(selected);
         notice.textContent = item.informacion_suficiente ? 'Solicitud enviada a canalización.' : 'Evaluación guardada y solicitud de datos publicada.';
     });
+
     listCases().catch(error => { notice.textContent = error.message; });
 }
 
