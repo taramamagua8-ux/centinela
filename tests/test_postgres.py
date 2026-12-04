@@ -169,19 +169,24 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(post(review + "/abrir", headers=orientation)["caso"]["evaluacion"]["observaciones"], "Revisar datos")
         self.assertNotIn("Revisar datos", str(post("/reportes/consulta", folio)))
         post(review + "/enviar", payload, orientation)
-        with patch.dict(os.environ, {"CENTINELA_SMTP_HOST": "example.invalid", "CENTINELA_SMTP_FROM": "alert@example.invalid"}):
-            with patch("backend.main.deliver_email", side_effect=[OSError("error simulado"), None, None, None]) as mail:
-                approval = {"accion": "aprobar", "instituciones": destinations}
-                post(intake + "/decision", approval, admin, 502)
-                partial_tracking = post("/reportes/consulta", folio)["reporte"]
-                self.assertNotIn("orientacion_institucional", partial_tracking)
-                partial = partial_tracking["instituciones_canalizadas"]
-                self.assertEqual(len(partial), 1)
-                self.assertTrue(partial[0]["fecha_envio"])
-                post(intake + "/decision", approval, admin)
-                self.assertEqual(mail.call_count, 3)
-                self.assertNotIn("Descripción ficticia", mail.call_args.args[1].get_content())
-                self.assertNotIn(school["folio"], mail.call_args.args[1].get_content())
+        with patch("backend.main.deliver_email") as mail:
+            approval = {"accion": "aprobar", "instituciones": destinations}
+            post(intake + "/decision", approval, admin)
+            post(intake + "/decision", approval, admin)
+            before_send = post("/reportes/consulta", folio)["reporte"]
+            self.assertEqual(before_send["instituciones_canalizadas"], [])
+            draft_path = f"{intake}/correo-manual/{destinations[0]}"
+            draft = get(draft_path, admin)
+            self.assertEqual(draft["destinatario"], "a@example.invalid")
+            self.assertNotIn("Descripción ficticia", draft["mensaje"])
+            self.assertNotIn(school["folio"], draft["mensaje"])
+            post(draft_path + "/confirmar", headers=admin)
+            partial = post("/reportes/consulta", folio)["reporte"]["instituciones_canalizadas"]
+            self.assertEqual(len(partial), 1)
+            self.assertTrue(partial[0]["fecha_envio"])
+            post(f"{intake}/correo-manual/{destinations[1]}/confirmar", headers=admin)
+            post(draft_path + "/confirmar", headers=admin)
+            mail.assert_not_called()
 
         post(intake + "/respuestas", {"id_institucion": destinations[0], "mensaje": "Interno",
             "resumen_publico": "Respuesta pública"}, admin, 201)
@@ -196,11 +201,11 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(orientation_details["riesgo_inmediato"], payload["riesgo_inmediato"])
         self.assertEqual([item["nombre"] for item in published["instituciones_canalizadas"]],
                          ["Institución A", "Institución B"])
-        with patch.dict(os.environ, {"CENTINELA_SMTP_HOST": "example.invalid", "CENTINELA_SMTP_FROM": "alert@example.invalid"}):
-            with patch("backend.main.deliver_email") as mail:
-                post(intake + "/reasignar", {"id_institucion": replacement, "anterior": destinations[1],
-                                           "motivo": "Cambio de destino"}, admin)
-                mail.assert_called_once()
+        with patch("backend.main.deliver_email") as mail:
+            post(intake + "/reasignar", {"id_institucion": replacement, "anterior": destinations[1],
+                                       "motivo": "Cambio de destino"}, admin)
+            post(f"{intake}/correo-manual/{replacement}/confirmar", headers=admin)
+            mail.assert_not_called()
         deliveries = get("/canalizacion", admin)["casos"][0]["envios"]
         self.assertFalse(next(item for item in deliveries if item["id_institucion"] == destinations[1])["vigente"])
         post(intake + "/respuestas", {"id_institucion": replacement, "mensaje": "Respuesta del nuevo destino",

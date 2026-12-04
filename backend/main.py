@@ -1234,7 +1234,7 @@ def mail_configured():
     ))
 
 
-def referral_email_content(report_id, institution_id, *, manual=False):
+def referral_email_content(report_id, institution_id):
     case = one(
         "SELECT c.folio,c.nivel_riesgo,c.prioridad,c.vence,c.evaluacion,r.ocurrio_en_escuela,"
         "i.nombre AS institucion FROM canalizaciones c JOIN reportes r USING (id_reporte) "
@@ -1253,13 +1253,7 @@ def referral_email_content(report_id, institution_id, *, manual=False):
     lines += [
         "Les escribe Centinela Digital, plataforma de orientación y seguimiento de",
         "situaciones de violencia. Una autoridad de nuestra red evaluó un caso que",
-        *(
-            ["corresponde al ámbito de su institución. Solicitamos su orientación."]
-            if manual else [
-                "corresponde al ámbito de su institución y una persona administradora validó",
-                "esta solicitud de orientación.",
-            ]
-        ), "",
+        "corresponde al ámbito de su institución. Solicitamos su orientación.", "",
     ]
     if evaluation.get("riesgo_inmediato") is True:
         lines += [
@@ -1295,11 +1289,6 @@ def referral_email_content(report_id, institution_id, *, manual=False):
         "Agradecemos su apoyo.", "",
         "Centinela Digital",
     ]
-    if not manual:
-        lines += [
-            "Este mensaje se generó automáticamente. Para responder, use la opción",
-            '"Responder" y conserve la referencia en el asunto.',
-        ]
     subject = f"Solicitud de orientación institucional - {reference} - {types}"
     return " ".join(subject.splitlines()), "\n".join(lines).rstrip()
 
@@ -1308,33 +1297,18 @@ def referral_email_content(report_id, institution_id, *, manual=False):
 @admin_required
 def manual_referral_email(report_id, institution_id):
     destination = one(
-        "SELECT COALESCE(m.correo,i.correo) AS correo FROM canalizaciones c "
+        "SELECT m.correo FROM canalizaciones c "
         "JOIN reportes r USING (id_reporte) JOIN instituciones i ON i.id_institucion=%s "
-        "LEFT JOIN envios_correo m ON m.id_reporte=r.id_reporte "
+        "JOIN envios_correo m ON m.id_reporte=r.id_reporte "
         "AND m.id_institucion=i.id_institucion AND m.vigente "
         "WHERE r.id_reporte=%s AND r.id_estado=%s AND c.folio IS NOT NULL "
-        "AND ((c.id_administrador IS NULL AND i.activa=1) OR m.estado<>'enviado')",
+        "AND c.id_administrador IS NOT NULL AND m.estado<>'enviado'",
         (institution_id, report_id, REFERRAL_REVIEW),
     )
     if not destination or not (destination["correo"] or "").strip():
         return fail("Selecciona una institución con correo para esta canalización.", 404)
-    subject, body = referral_email_content(report_id, institution_id, manual=True)
+    subject, body = referral_email_content(report_id, institution_id)
     return jsonify({"destinatario": destination["correo"].strip(), "asunto": subject, "mensaje": body})
-
-
-def send_referral_email(report_id, delivery):
-    if not mail_configured():
-        raise ValueError("Falta la configuración del correo")
-    subject, body = referral_email_content(report_id, delivery["id_institucion"])
-    message = EmailMessage()
-    message["From"], message["To"] = os.getenv("CENTINELA_SMTP_FROM"), delivery["correo"]
-    reply_to = os.getenv("CENTINELA_MAIL_REPLY_TO", "").strip()
-    if reply_to:
-        message["Reply-To"] = reply_to
-    message["Subject"] = subject
-    message.set_content(body)
-    deliver_email(os.getenv("CENTINELA_SMTP_HOST"), message)
-
 
 
 def deliver_email(host, message):
@@ -1366,14 +1340,14 @@ def decide_referral(report_id):
     if action not in ("aprobar", "devolver"):
         return fail("Selecciona aprobar o devolver.")
     case = one(
-        "SELECT r.id_estado,c.nivel_riesgo,c.id_administrador FROM reportes r JOIN canalizaciones c "
+        "SELECT r.id_estado,c.id_administrador FROM reportes r JOIN canalizaciones c "
         "USING (id_reporte) WHERE r.id_reporte=%s FOR UPDATE OF r", (report_id,),
     )
     if not case or case["id_estado"] != REFERRAL_REVIEW:
         return fail("La canalización no está pendiente de revisión.", 409)
     if action == "devolver":
         if case["id_administrador"] is not None:
-            return fail("Los envíos ya iniciaron. Reintenta los correos pendientes.", 409)
+            return fail("Los destinos ya fueron aprobados para el envío manual.", 409)
         notes = input_text(data(), "observaciones", 8000)
         if not notes:
             return fail("Escribe las observaciones para la autoridad.")
@@ -1383,8 +1357,6 @@ def decide_referral(report_id):
         g.db.commit()
         return jsonify({"ok": True})
 
-    if not mail_configured():
-        return fail("Configura el correo antes de aprobar la canalización.", 503)
     if case["id_administrador"] is None:
         destinations = many(
             "SELECT DISTINCT i.id_institucion,i.correo FROM reporte_tipo_violencia t "
@@ -1411,31 +1383,30 @@ def decide_referral(report_id):
             "WHERE id_reporte=%s", (g.admin_id, report_id))
         g.db.commit()
 
-    return dispatch_referral(report_id, case["nivel_riesgo"])
+    return jsonify({"ok": True})
 
 
-def dispatch_referral(report_id, risk):
-    pending = many("SELECT id_institucion FROM envios_correo WHERE id_reporte=%s AND vigente AND estado<>'enviado'",
-                   (report_id,))
-    for institution in pending:
-        delivery = one("SELECT * FROM envios_correo WHERE id_reporte=%s AND id_institucion=%s "
-                       "AND vigente AND estado<>'enviado' FOR UPDATE", (report_id, institution["id_institucion"]))
-        if delivery:
-            try:
-                send_referral_email(report_id, delivery)
-                status = "enviado"
-            except (OSError, ValueError, KeyError):
-                status = "fallido"
-                app.logger.warning("Falló el envío de la canalización %s a institución %s",
-                                   report_id, delivery["id_institucion"])
-            run("UPDATE envios_correo SET estado=%s,fecha=CURRENT_TIMESTAMP "
-                "WHERE id_reporte=%s AND id_institucion=%s", (status, report_id, delivery["id_institucion"]))
-        g.db.commit()
-    report = one("SELECT id_estado FROM reportes WHERE id_reporte=%s FOR UPDATE", (report_id,))
-    if one("SELECT 1 FROM envios_correo WHERE id_reporte=%s AND vigente AND estado<>'enviado'", (report_id,)):
-        return fail("Quedan correos sin enviar. Revisa la configuración de correo y reintenta desde el panel.", 502)
-    if report["id_estado"] == REFERRAL_REVIEW:
-        run("UPDATE reportes SET nivel_riesgo=%s WHERE id_reporte=%s", (risk, report_id))
+@app.post("/api/canalizacion/<int:report_id>/correo-manual/<int:institution_id>/confirmar")
+@admin_required
+def confirm_manual_referral(report_id, institution_id):
+    case = one(
+        "SELECT r.id_estado,c.nivel_riesgo,c.id_administrador FROM reportes r JOIN canalizaciones c "
+        "USING (id_reporte) WHERE r.id_reporte=%s FOR UPDATE OF r", (report_id,),
+    )
+    if not case or case["id_estado"] not in (REFERRAL_REVIEW, REFERRED, REPLY) or case["id_administrador"] is None:
+        return fail("La canalización no está aprobada para envío manual.", 409)
+    delivery = one("SELECT estado FROM envios_correo WHERE id_reporte=%s AND id_institucion=%s AND vigente",
+                   (report_id, institution_id))
+    if not delivery:
+        return fail("La institución no es un destino vigente.", 404)
+    if delivery["estado"] == "enviado":
+        return jsonify({"ok": True})
+    if case["id_estado"] != REFERRAL_REVIEW:
+        return fail("La canalización ya concluyó la etapa de envío.", 409)
+    run("UPDATE envios_correo SET estado='enviado',fecha=CURRENT_TIMESTAMP "
+        "WHERE id_reporte=%s AND id_institucion=%s", (report_id, institution_id))
+    if not one("SELECT 1 FROM envios_correo WHERE id_reporte=%s AND vigente AND estado<>'enviado'", (report_id,)):
+        run("UPDATE reportes SET nivel_riesgo=%s WHERE id_reporte=%s", (case["nivel_riesgo"], report_id))
         move_report(report_id, REFERRED)
     g.db.commit()
     return jsonify({"ok": True})
@@ -1927,8 +1898,6 @@ def reassign_institution(report_id):
     reason = input_text(item, "motivo", 2000)
     if type(institution) is not int or type(previous) is not int or previous == institution or not reason:
         return fail("Selecciona las instituciones y escribe el motivo de reasignación.")
-    if not mail_configured():
-        return fail("Configura el correo antes de reasignar.", 503)
     case = lock_case(report_id)
     if not case or case["id_estado"] not in (REFERRED, REPLY):
         return fail("La solicitud debe estar canalizada y abierta.", 409)
@@ -1948,7 +1917,7 @@ def reassign_institution(report_id):
     record_event(report_id, "reasignacion", destination["nombre"] + " · " + reason)
     move_report(report_id, REFERRAL_REVIEW)
     g.db.commit()
-    return dispatch_referral(report_id, case["nivel_riesgo"])
+    return jsonify({"ok": True})
 
 
 def pending_supplement(report):
