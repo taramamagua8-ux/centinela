@@ -19,6 +19,12 @@
                 <a class="btn-volver" href="cuenta.html">Mi cuenta</a>
             </nav>
             <h1 class="titulo-seguimiento">Tu reporte se ha registrado</h1>
+            <div class="acciones-confirmacion-reporte" id="mensaje-confirmacion-reporte" hidden>
+                <p class="mensaje-confirmacion-reporte">Tu caso está siendo revisado por una autoridad competente, por favor mantente pendiente de tu estatus</p>
+                <a class="boton-explorar-confirmacion" href="principal.html">
+                    Explorar la página <span aria-hidden="true">→</span>
+                </a>
+            </div>
         </header>
         <section class="tarjeta-seguimiento">
             <div class="marca-folio">
@@ -35,6 +41,12 @@
                 <a class="btn-principal" id="ver-reporte" href="formulario.html">Consultar reporte <span aria-hidden="true">→</span></a>
             </div>
             <p class="estado-copia-folio" id="aviso-copia" role="status"></p>
+            <aside class="proximos-pasos-folio" id="proximos-pasos-folio" aria-labelledby="titulo-proximos-pasos" hidden>
+                <h2 id="titulo-proximos-pasos">¿Qué sigue con tu reporte?</h2>
+                <p>Recibimos tu reporte. Cuando la institución emita recomendaciones para tu caso, podrás consultarlas con tu folio en el seguimiento.</p>
+                <p>Mientras tanto, puedes consultar el directorio para encontrar orientación y opciones de apoyo.</p>
+                <a class="enlace-directorio-reporte" href="directorio.html">Consultar el directorio de instituciones <span aria-hidden="true">→</span></a>
+            </aside>
         </section>
     </main>
     <script src="../js/confirmacion_reporte.js"></script>

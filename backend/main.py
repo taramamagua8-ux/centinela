@@ -1221,7 +1221,10 @@ def referrals():
         "WHERE t.activo=1 GROUP BY t.id_tipo_violencia,t.nombre ORDER BY t.nombre"
     )
     return jsonify({"casos": cases, "guia_instituciones": guidance, "instituciones": many(
-        "SELECT id_institucion,nombre,correo,telefono,direccion FROM instituciones WHERE activa=1 ORDER BY nombre"
+        "SELECT i.id_institucion,i.nombre,i.correo,i.telefono,i.direccion,i.descripcion,"
+        "ARRAY(SELECT DISTINCT t.nombre FROM canalizacion_tipos c JOIN tipos_violencia t USING (id_tipo_violencia) "
+        "WHERE c.id_institucion=i.id_institucion AND t.activo=1 ORDER BY t.nombre) AS tipos_violencia "
+        "FROM instituciones i WHERE i.activa=1 ORDER BY i.nombre"
     )})
 
 
@@ -1231,15 +1234,12 @@ def mail_configured():
     ))
 
 
-def send_referral_email(report_id, delivery):
-    host, sender = os.getenv("CENTINELA_SMTP_HOST"), os.getenv("CENTINELA_SMTP_FROM")
-    if not mail_configured():
-        raise ValueError("Falta la configuración del correo")
+def referral_email_content(report_id, institution_id, *, manual=False):
     case = one(
         "SELECT c.folio,c.nivel_riesgo,c.prioridad,c.vence,c.evaluacion,r.ocurrio_en_escuela,"
         "i.nombre AS institucion FROM canalizaciones c JOIN reportes r USING (id_reporte) "
         "JOIN instituciones i ON i.id_institucion=%s WHERE c.id_reporte=%s",
-        (delivery["id_institucion"], report_id),
+        (institution_id, report_id),
     )
     if not case or not case["folio"]:
         raise ValueError("Falta la referencia de canalizacion del caso")
@@ -1253,8 +1253,13 @@ def send_referral_email(report_id, delivery):
     lines += [
         "Les escribe Centinela Digital, plataforma de orientación y seguimiento de",
         "situaciones de violencia. Una autoridad de nuestra red evaluó un caso que",
-        "corresponde al ámbito de su institución y una persona administradora validó",
-        "esta solicitud de orientación.", "",
+        *(
+            ["corresponde al ámbito de su institución. Solicitamos su orientación."]
+            if manual else [
+                "corresponde al ámbito de su institución y una persona administradora validó",
+                "esta solicitud de orientación.",
+            ]
+        ), "",
     ]
     if evaluation.get("riesgo_inmediato") is True:
         lines += [
@@ -1289,19 +1294,46 @@ def send_referral_email(report_id, delivery):
         "reenviarla ni incluir nombres u otros datos personales en su respuesta.", "",
         "Agradecemos su apoyo.", "",
         "Centinela Digital",
-        "Este mensaje se generó automáticamente. Para responder, use la opción",
-        '"Responder" y conserve la referencia en el asunto.',
     ]
+    if not manual:
+        lines += [
+            "Este mensaje se generó automáticamente. Para responder, use la opción",
+            '"Responder" y conserve la referencia en el asunto.',
+        ]
+    subject = f"Solicitud de orientación institucional - {reference} - {types}"
+    return " ".join(subject.splitlines()), "\n".join(lines).rstrip()
 
+
+@app.get("/api/canalizacion/<int:report_id>/correo-manual/<int:institution_id>")
+@admin_required
+def manual_referral_email(report_id, institution_id):
+    destination = one(
+        "SELECT COALESCE(m.correo,i.correo) AS correo FROM canalizaciones c "
+        "JOIN reportes r USING (id_reporte) JOIN instituciones i ON i.id_institucion=%s "
+        "LEFT JOIN envios_correo m ON m.id_reporte=r.id_reporte "
+        "AND m.id_institucion=i.id_institucion AND m.vigente "
+        "WHERE r.id_reporte=%s AND r.id_estado=%s AND c.folio IS NOT NULL "
+        "AND ((c.id_administrador IS NULL AND i.activa=1) OR m.estado<>'enviado')",
+        (institution_id, report_id, REFERRAL_REVIEW),
+    )
+    if not destination or not (destination["correo"] or "").strip():
+        return fail("Selecciona una institución con correo para esta canalización.", 404)
+    subject, body = referral_email_content(report_id, institution_id, manual=True)
+    return jsonify({"destinatario": destination["correo"].strip(), "asunto": subject, "mensaje": body})
+
+
+def send_referral_email(report_id, delivery):
+    if not mail_configured():
+        raise ValueError("Falta la configuración del correo")
+    subject, body = referral_email_content(report_id, delivery["id_institucion"])
     message = EmailMessage()
-    message["From"], message["To"] = sender, delivery["correo"]
+    message["From"], message["To"] = os.getenv("CENTINELA_SMTP_FROM"), delivery["correo"]
     reply_to = os.getenv("CENTINELA_MAIL_REPLY_TO", "").strip()
     if reply_to:
         message["Reply-To"] = reply_to
-    subject = f"Solicitud de orientación institucional - {reference} - {types}"
-    message["Subject"] = " ".join(subject.splitlines())
-    message.set_content("\n".join(lines))
-    deliver_email(host, message)
+    message["Subject"] = subject
+    message.set_content(body)
+    deliver_email(os.getenv("CENTINELA_SMTP_HOST"), message)
 
 
 

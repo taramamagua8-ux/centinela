@@ -54,6 +54,86 @@ function handle(control, event, action) {
 
 const values = form => Object.fromEntries(new FormData(form));
 
+function manualEmailPanel(institutions, loadDraft) {
+    const panel = node('details');
+    panel.className = 'panel-institucional';
+    panel.append(node('summary', 'Correo manual'));
+    const controls = node('div');
+    controls.className = 'formulario-institucional';
+    const label = node('label', 'Institución destinataria');
+    const select = node('select');
+    select.add(new Option('Selecciona una institución', ''));
+    for (const institution of institutions) {
+        select.add(new Option(institution.nombre, institution.id_institucion));
+    }
+    label.append(select);
+    const coverage = node('div');
+    coverage.setAttribute('aria-live', 'polite');
+    const draft = node('div');
+    const status = node('p');
+    status.setAttribute('role', 'status');
+    const generate = node('button', 'Preparar correo');
+    generate.type = 'button';
+    generate.disabled = true;
+    select.addEventListener('change', () => {
+        generate.disabled = !select.value;
+        coverage.replaceChildren();
+        const selected = institutions.find(item => String(item.id_institucion) === select.value);
+        if (selected) showInstitutionCoverage(coverage, selected);
+        draft.replaceChildren();
+        status.textContent = '';
+    });
+    generate.addEventListener('click', async () => {
+        const institutionId = select.value;
+        generate.disabled = select.disabled = true;
+        draft.replaceChildren();
+        status.textContent = 'Preparando correo…';
+        try {
+            const content = await loadDraft(institutionId);
+            for (const [name, value] of [
+                ['Destinatario', content.destinatario],
+                ['Asunto', content.asunto],
+                ['Mensaje', content.mensaje],
+            ]) {
+                const fieldLabel = node('label', name);
+                const field = node(name === 'Mensaje' ? 'textarea' : 'input');
+                field.value = value;
+                field.readOnly = true;
+                if (name === 'Mensaje') field.rows = 12;
+                fieldLabel.append(field);
+                const copy = node('button', 'Copiar ' + name.toLowerCase());
+                copy.type = 'button';
+                copy.addEventListener('click', async () => {
+                    try {
+                        await navigator.clipboard.writeText(value);
+                        status.textContent = name + ' copiado.';
+                    } catch {
+                        field.focus();
+                        field.select();
+                        status.textContent = 'Texto seleccionado. Presiona Ctrl+C para copiarlo.';
+                    }
+                });
+                draft.append(fieldLabel, copy);
+            }
+            status.textContent = 'Copia los campos en tu correo y envíalo desde allí.';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            generate.disabled = select.disabled = false;
+        }
+    });
+    draft.className = 'formulario-institucional';
+    controls.append(label, coverage, generate, status, draft);
+    panel.append(controls);
+    return panel;
+}
+
+function showInstitutionCoverage(container, institution) {
+    appendField(container, 'Qué atención ofrece', institution.descripcion?.trim() || 'Sin descripción en el catálogo.');
+    appendField(container, 'Tipos de violencia en el catálogo',
+        institution.tipos_violencia?.join(' · ') || 'Sin tipos registrados.');
+}
+
 if (byId('acceso')) {
     const form = byId('acceso');
     handle(form, 'submit', async event => {
@@ -372,6 +452,14 @@ if (page === 'administracion_reportes' && sessionStorage.getItem(sessionKey)) {
         }
 
         if (item.id_estado === 5) {
+            const manualDestinations = item.id_administrador
+                ? item.envios.filter(delivery => delivery.vigente && delivery.estado !== 'enviado')
+                    .map(delivery => ({...institutions.find(i => i.id_institucion === delivery.id_institucion), ...delivery}))
+                : institutions.filter(institution => institution.correo?.trim());
+            if (manualDestinations.length) {
+                card.append(manualEmailPanel(manualDestinations,
+                    id => api(path + '/correo-manual/' + id)));
+            }
             let destinations;
             if (!item.id_administrador) {
                 const label = node('label', 'Destinos institucionales. Sin selección, se usa el catálogo por tipo de violencia.');
@@ -482,8 +570,12 @@ if (page === 'administracion_reportes' && sessionStorage.getItem(sessionKey)) {
         }
         const area = byId('instituciones-canalizacion');
         area.replaceChildren();
-        for (const item of referrals.instituciones) appendField(area, item.nombre,
-            [item.correo, item.telefono, item.direccion].filter(Boolean).join(' · '));
+        for (const item of referrals.instituciones) {
+            const entry = node('article');
+            appendField(entry, item.nombre, [item.correo, item.telefono, item.direccion].filter(Boolean).join(' · '));
+            showInstitutionCoverage(entry, item);
+            area.append(entry);
+        }
         if (!area.childElementCount) area.append(node('p', 'Todavía no hay instituciones en el catálogo de canalización.'));
     }
 

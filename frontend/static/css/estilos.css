@@ -3191,6 +3191,60 @@ body.pagina-folio {
   gap: .5rem;
 }
 .pagina-folio .encabezado-confirmacion .titulo-seguimiento { text-align: center; }
+.pagina-folio .mensaje-confirmacion-reporte {
+  max-width: 44rem;
+  margin: .65rem auto 0;
+  color: #fff;
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+.proximos-pasos-folio {
+  margin-top: 1.3rem;
+  padding: clamp(.9rem, 4vw, 1.35rem);
+  border: 1px solid #ead4e2;
+  border-left: 4px solid #8e4c7c;
+  border-radius: 14px;
+  background: #faf0f7;
+  color: #512445;
+  text-align: left;
+}
+.proximos-pasos-folio h2 { margin: 0 0 .55rem; font-size: 1.12rem; }
+.proximos-pasos-folio p { margin: .45rem 0; line-height: 1.55; }
+.pagina-folio .acciones-confirmacion-reporte { text-align: center; }
+.pagina-folio .boton-explorar-confirmacion {
+  display: grid;
+  grid-template-columns: 2rem 1fr 2rem;
+  align-items: center;
+  justify-items: center;
+  gap: .5rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 1.15rem;
+  padding: .45rem .65rem;
+  border: 2px solid #fff;
+  border-radius: 2rem;
+  background: #fff;
+  color: #672354;
+  font-weight: 800;
+  text-decoration: none;
+}
+.pagina-folio .boton-explorar-confirmacion::before { content: ""; }
+.pagina-folio .boton-explorar-confirmacion span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #f3e0ef;
+}
+.pagina-folio .boton-explorar-confirmacion:hover { background: #f9eaf5; }
+.pagina-folio .boton-explorar-confirmacion:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
 
 #cuenta-acceso .tarjeta-opcion-cuenta[hidden] { display: none; }
 .lista-datos-cuenta {
