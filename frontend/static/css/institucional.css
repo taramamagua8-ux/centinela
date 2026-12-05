@@ -860,6 +860,34 @@ body.pagina-institucional.pagina-panel {
 .cierre-seguimiento h3 { margin: 0; color: #512445; }
 .cierre-seguimiento [role="status"]:empty { display: none; }
 
+.cierre-seguimiento .btn-volver {
+    justify-self: start;
+    background: #512445;
+    color: #fff;
+    border-color: #512445;
+    white-space: normal;
+}
+
+.cierre-seguimiento #comprobante-cierre {
+    background: #fff;
+    color: #512445;
+}
+
+.cierre-seguimiento .btn-volver:hover:not(:disabled) {
+    box-shadow: 0 0 0 2px #512445;
+    transform: none;
+}
+
+.cierre-seguimiento .btn-volver:focus-visible {
+    outline: 2px solid #512445;
+    outline-offset: 3px;
+}
+
+.cierre-seguimiento .btn-volver:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
 #evaluar-servicio .calificacion-pulgares {
     min-width: 0;
     padding: 0;

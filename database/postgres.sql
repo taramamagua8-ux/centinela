@@ -230,6 +230,28 @@ CREATE TABLE IF NOT EXISTS comprobantes_cierre (
 CREATE INDEX IF NOT EXISTS comprobantes_cierre_reporte_idx ON comprobantes_cierre (id_reporte, fecha DESC);
 ALTER TABLE comprobantes_cierre ADD COLUMN IF NOT EXISTS lecciones TEXT;
 
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_attribute
+        WHERE attrelid = 'evaluaciones_servicio'::regclass AND attname = 'id_evaluacion' AND NOT attisdropped
+    ) THEN
+        ALTER TABLE evaluaciones_servicio ADD COLUMN id_evaluacion BIGSERIAL;
+        ALTER TABLE evaluaciones_servicio ADD COLUMN fecha_cierre TIMESTAMPTZ;
+        ALTER TABLE evaluaciones_servicio DROP CONSTRAINT evaluaciones_servicio_pkey;
+        ALTER TABLE evaluaciones_servicio ADD PRIMARY KEY (id_evaluacion);
+
+        UPDATE evaluaciones_servicio s
+        SET fecha_cierre = (
+            SELECT c.fecha FROM comprobantes_cierre c
+            WHERE c.id_reporte = s.id_reporte AND c.fecha <= s.fecha
+            ORDER BY c.fecha DESC LIMIT 1
+        );
+    END IF;
+END $$;
+CREATE UNIQUE INDEX IF NOT EXISTS evaluaciones_servicio_cierre_idx
+    ON evaluaciones_servicio (id_reporte, fecha_cierre);
+
 CREATE TABLE IF NOT EXISTS comprobantes_autoridad (
     id_autoridad BIGINT PRIMARY KEY REFERENCES autoridades ON DELETE CASCADE,
     nombre VARCHAR(255) NOT NULL,

@@ -260,6 +260,20 @@ class IntegrationTests(unittest.TestCase):
         history = get("/expedientes", admin)["cierres"]
         self.assertTrue(any(row["folio"] == school["folio"] and row["calificacion"] == 5
                             and row["lecciones"] == close["lecciones"] for row in history))
+        post(case + "/estado", {**close, "id_estado": 4}, admin)
+        reopened = post("/reportes/consulta", folio)["reporte"]
+        self.assertTrue(reopened["puede_evaluar"])
+        self.assertFalse(reopened["evaluacion_registrada"])
+        post("/reportes/consulta/evaluacion", {**folio, "calificacion": 3, "categoria": "Comunicación",
+             "comentario": "Segunda atención"}, status=201)
+        dashboard = get("/expedientes", admin)
+        surveys = [row for row in dashboard["evaluaciones"] if row["folio"] == school["folio"]]
+        self.assertEqual([(row["calificacion"], row["comentario"]) for row in surveys],
+                         [(3, "Segunda atención"), (5, "Buena atención")])
+        closures = [row for row in dashboard["cierres"] if row["folio"] == school["folio"]]
+        self.assertEqual([row["calificacion"] for row in closures], [3, 5])
+        self.assertEqual([row["fecha"] for row in closures], [row["cierre"] for row in surveys])
+        self.assertEqual(sum(row["folio"] == school["folio"] for row in dashboard["casos"]), 1)
 
     def test_audit_regressions(self):
         c = self.client

@@ -592,7 +592,8 @@ def consult_report():
             response["comprobante"] = {"folio": item["folio"], "estado": report["estado"],
                                        "fecha": item["cierre"], "codigo": receipt["codigo"]}
         response["evaluacion_registrada"] = bool(one(
-            "SELECT 1 FROM evaluaciones_servicio WHERE id_reporte=%s", (item["id_reporte"],),
+            "SELECT 1 FROM evaluaciones_servicio WHERE id_reporte=%s AND fecha_cierre=%s",
+            (item["id_reporte"], item["cierre"]),
         ))
         response["puede_evaluar"] = not response["evaluacion_registrada"]
     if owner:
@@ -1551,7 +1552,8 @@ def list_case_files():
             "c.prioridad,c.vence,sv.calificacion,ARRAY(SELECT t.id_tipo_violencia FROM reporte_tipo_violencia t "
             "WHERE t.id_reporte=r.id_reporte) AS tipos FROM reportes r LEFT JOIN estados_reporte e USING (id_estado) "
             "LEFT JOIN autoridades a ON a.id_autoridad=r.responsable_id "
-            "LEFT JOIN canalizaciones c USING (id_reporte) LEFT JOIN evaluaciones_servicio sv USING (id_reporte) "
+            "LEFT JOIN canalizaciones c USING (id_reporte) "
+            "LEFT JOIN evaluaciones_servicio sv ON sv.id_reporte=r.id_reporte AND sv.fecha_cierre=r.cierre "
             "ORDER BY r.id_reporte DESC"
         ),
         "tipos": many("SELECT id_tipo_violencia,nombre FROM tipos_violencia WHERE activo=1 ORDER BY nombre"),
@@ -1562,16 +1564,15 @@ def list_case_files():
             "WHERE a.personal ORDER BY a.id_aviso DESC LIMIT 30"
         ),
         "evaluaciones": many(
-            "SELECT r.folio,r.cierre,s.calificacion,s.comentario,s.sugerencia,s.categoria,s.fecha "
+            "SELECT r.folio,s.fecha_cierre AS cierre,s.calificacion,s.comentario,s.sugerencia,s.categoria,s.fecha "
             "FROM evaluaciones_servicio s JOIN reportes r USING (id_reporte) ORDER BY s.fecha DESC"
         ),
         "cierres": many(
-            "SELECT r.folio,c.fecha,e.nombre AS estado,c.lecciones,s.calificacion,s.categoria "
+            "SELECT r.folio,c.fecha,e.nombre AS estado,c.lecciones,s.calificacion,s.categoria,s.comentario,s.sugerencia "
             "FROM comprobantes_cierre c "
             "JOIN reportes r USING (id_reporte) JOIN estados_reporte e ON e.id_estado=c.id_estado "
-            "LEFT JOIN evaluaciones_servicio s ON s.id_reporte=r.id_reporte AND s.fecha>=c.fecha "
-            "AND NOT EXISTS (SELECT 1 FROM comprobantes_cierre siguiente WHERE siguiente.id_reporte=c.id_reporte "
-            "AND siguiente.fecha>c.fecha AND siguiente.fecha<=s.fecha) ORDER BY c.fecha DESC"
+            "LEFT JOIN evaluaciones_servicio s ON s.id_reporte=r.id_reporte AND s.fecha_cierre=c.fecha "
+            "ORDER BY c.fecha DESC"
         ),
     })
 
@@ -1883,8 +1884,14 @@ def service_feedback():
     report = one("SELECT id_reporte,id_usuario,es_anonimo,cierre FROM reportes WHERE folio=%s FOR UPDATE", (folio,))
     if not report or not report["cierre"] or not tracking_owner(report):
         return fail("La evaluación no está disponible.", 404)
-    run("INSERT INTO evaluaciones_servicio (id_reporte,calificacion,comentario,sugerencia,categoria) VALUES (%s,%s,%s,%s,%s)",
-        (report["id_reporte"], score, input_text(item, "comentario", 4000), input_text(item, "sugerencia", 4000), category))
+    feedback = one(
+        "INSERT INTO evaluaciones_servicio (id_reporte,fecha_cierre,calificacion,comentario,sugerencia,categoria) "
+        "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (id_reporte,fecha_cierre) DO NOTHING RETURNING id_evaluacion",
+        (report["id_reporte"], report["cierre"], score, input_text(item, "comentario", 4000),
+         input_text(item, "sugerencia", 4000), category),
+    )
+    if not feedback:
+        return fail("Ya se registró una evaluación para este cierre.", 409)
     g.db.commit()
     return jsonify({"ok": True}), 201
 

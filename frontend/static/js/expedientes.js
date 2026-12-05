@@ -88,7 +88,6 @@ if (sessionStorage.getItem(sessionKey)) {
             return item;
         }));
         exportButton.disabled = !closures.length;
-        const evaluations = new Map(records.evaluaciones.map(row => [row.folio, row]));
         replaceList(byId('registro-cierres'), closures, item => {
             const entry = node('details');
             const summary = node('summary');
@@ -101,11 +100,10 @@ if (sessionStorage.getItem(sessionKey)) {
             entry.append(summary);
             entry.className = 'registro-encuesta-cierre';
             appendField(entry, 'Lecciones aprendidas', item.lecciones || 'Sin registro');
-            const survey = item.calificacion == null ? null : evaluations.get(item.folio);
-            if (survey) {
-                appendField(entry, 'Tema de la evaluación', survey.categoria);
-                appendField(entry, 'Comentario', survey.comentario);
-                appendField(entry, 'Propuesta de mejora', survey.sugerencia);
+            if (item.calificacion != null) {
+                appendField(entry, 'Tema de la evaluación', item.categoria);
+                appendField(entry, 'Comentario', item.comentario);
+                appendField(entry, 'Propuesta de mejora', item.sugerencia);
             }
             return entry;
         }, 'No hay cierres para los filtros elegidos.');
@@ -165,6 +163,8 @@ if (sessionStorage.getItem(sessionKey)) {
         heading.focus();
     }
 
+    const refreshButton = byId('actualizar-cierres');
+    handle(refreshButton, 'click', reloadRecords);
     handle(filters, 'submit', async () => {
         if (filters.elements.desde.value && filters.elements.hasta.value && filters.elements.desde.value > filters.elements.hasta.value) {
             throw new Error('La fecha inicial debe ser anterior o igual a la final.');

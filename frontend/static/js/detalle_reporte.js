@@ -150,7 +150,7 @@ function mostrarReporte(reporte, headers) {
             list.append(row);
         }
     }
-    document.getElementById('cierre-seguimiento').hidden = !reporte.respuesta_institucion && !reporte.cierre;
+    document.getElementById('cierre-seguimiento').hidden = Boolean(reporte.requiere_sesion || reporte.seguimiento_interno);
     const estadoCierre = document.getElementById('estado-cierre');
     estadoCierre.textContent = reporte.cierre
         ? 'Caso concluido el ' + new Date(reporte.cierre).toLocaleDateString('es-MX') + '.'
